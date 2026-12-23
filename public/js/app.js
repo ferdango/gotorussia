@@ -1,12 +1,12 @@
-import { CONFIG, TIPOS, EXTRAS, extrasDe, PAQUETES, paquete, diasDe, sumarDias, fechaMinima, fechaMaxima, problemaFecha, cotizar } from './catalogo.js';
+import { CONFIG, TIPOS, EXTRAS, extrasDe, PAQUETES, paquete, diasDe, sumarDias, fechaMinima, fechaMaxima, problemaFecha, cotizar, preciosPorMes } from './catalogo.js';
 import { escena, portada } from './tejido.js';
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const { pagina, base, api: conApi, id: idPaquete } = document.body.dataset;
+const { pagina, base, id: idPaquete } = document.body.dataset;
 const q = new URLSearchParams(location.search);
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const sacar = k => { try { return localStorage.getItem(k); } catch { return null; } };
-let idioma = ['es', 'ru'].includes(q.get('lang')) ? q.get('lang') : sacar('idioma') || (navigator.language?.startsWith('ru') ? 'ru' : 'es');
+let idioma = ['es', 'ru'].includes(q.get('lang')) ? q.get('lang') : sacar('idioma') || (document.body.dataset.lang === 'ru' ? 'ru' : 0) || (navigator.language?.startsWith('ru') ? 'ru' : 'es');
 
 // ---------- idioma ----------
 const L = (es, ru) => idioma === 'ru' ? ru : es, T = o => o[idioma];
@@ -38,24 +38,70 @@ const nViajeros = v => Math.min(Math.max(parseInt(v) || 2, 1), CONFIG.maxViajero
 const nombreLinea = l => ({ base: `${personas(l.cantidad)} × ${usd(l.unitario)}`, individual: L('Una habitación individual', 'Одноместный номер') })[l.clave] || `${T(EXTRAS[l.clave])} × ${l.cantidad}`;
 const desglose = c => c.lineas.map(l => `<div class="linea"><span>${nombreLinea(l)}</span><span>${usd(l.total)}</span></div>`).join('') + `<div class="linea total"><span>${L('Total', 'Итого')}</span><span>${usd(c.total)}</span></div>`;
 
-// ---------- API; en la versión estática guarda la prueba solo en este navegador ----------
-async function api(ruta, datos) {
-  if (conApi !== 'si') return simulado(ruta, datos);
-  let r; try { r = await fetch(base + 'api/' + ruta, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) }); } catch { throw Error('red'); }
-  const j = await r.json().catch(() => ({})); if (!r.ok) throw Error(j.error || 'interno'); return j;
+// ---------- medición: solo con ID configurado y permiso del visitante; nunca se envían nombres ni contactos ----------
+const ID = CONFIG.analitica;
+let midiendo = false;
+const espera = [];   // lo ocurrido en esta página antes de dar permiso; si no lo da, se pierde
+const medir = (evento, datos = {}) => { if (midiendo) window.gtag('event', evento, datos); else espera.push([evento, datos]); };
+function activarMedicion() {
+  if (midiendo) return; midiendo = true;
+  window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
+  window.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+  window.gtag('js', new Date()); window.gtag('config', ID, { idioma });
+  espera.splice(0).forEach(e => medir(...e));
+  document.head.append(Object.assign(document.createElement('script'), { async: true, src: 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ID) }));
 }
-function simulado(ruta, d) {
-  const l = JSON.parse(sacar('pruebas') || '[]');
-  if (ruta === 'reservas') {
-    const p = paquete(d.paquete), c = cotizar(p, { fecha: d.fecha, viajeros: d.viajeros.length, extras: d.extras });
-    const codigo = 'DEMO-' + Array.from(crypto.getRandomValues(new Uint8Array(5)), n => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n % 31]).join('');
-    l.push({ ...d, codigo, estado: 'prueba', tipo: p.tipo, hasta: sumarDias(d.fecha, diasDe(p) - 1), ...c, contacto: { ...d.contacto, correo: d.contacto.correo.trim().toLowerCase() } });
-    localStorage.setItem('pruebas', JSON.stringify(l.slice(-20))); return { codigo };
-  }
-  const r = ruta === 'mi-viaje' && l.find(r => r.codigo === d.codigo.trim().toUpperCase() && r.contacto.correo === d.correo.trim().toLowerCase());
-  if (!r) throw Error('noexiste'); return r;
+if (ID) {
+  const permiso = sacar('medicion'), caja = $('#permiso'), cambiar = $('#cambiar-permiso');
+  if (permiso === 'si') activarMedicion(); else caja.hidden = permiso === 'no';
+  $$('[data-permiso]').forEach(b => b.onclick = () => {
+    guardar('medicion', b.dataset.permiso); caja.hidden = true;
+    if (b.dataset.permiso === 'si') return activarMedicion();
+    for (const c of document.cookie.split('; ')) if (c.startsWith('_ga')) for (const d of ['', ...location.hostname.split('.').map((_, i, a) => ';domain=.' + a.slice(i).join('.'))]) document.cookie = c.split('=')[0] + '=;max-age=0;path=/' + d;
+    if (midiendo) location.reload();
+  });
+  if (cambiar) { cambiar.hidden = false; cambiar.firstChild.onclick = () => { caja.hidden = false; caja.querySelector('button').focus(); }; }
 }
-const errores = e => ({ noexiste: L('No hay un viaje con ese código y ese correo.', 'Поездка с таким кодом и почтой не найдена.'), limite: L('Hiciste demasiados intentos. Prueba de nuevo en 10 minutos.', 'Слишком много попыток. Повторите через 10 минут.'), fecha: L('Esa fecha no está disponible. Elige otra.', 'Эта дата недоступна. Выберите другую.'), correo: L('Revisa el correo.', 'Проверьте адрес почты.'), viajeros: L('Completa el nombre y la nacionalidad de cada viajero.', 'Укажите имя и гражданство каждого путешественника.') })[e.message] || L('No pudimos enviarlo. Revisa tu conexión e inténtalo otra vez; tus datos siguen aquí.', 'Не удалось отправить. Проверьте соединение и повторите: данные сохранены на странице.');
+
+// ---------- tarjetas y pago por partes ----------
+const pct = CONFIG.anticipo * 100;
+const separa = n => L(`Separas con ${usd(n * CONFIG.anticipo)} (${pct} %) y pagas el resto ${CONFIG.saldoDias} días antes de salir.`, `Бронь — ${usd(n * CONFIG.anticipo)} (${pct} %), остаток за ${CONFIG.saldoDias} дней до вылета.`);
+const partes = (c, f) => `<div class="partes"><p>${L('Puedes pagarlo en dos partes', 'Можно оплатить в два этапа')}</p><div class="linea"><span>${L('Al confirmar', 'После подтверждения')} (${pct} %)</span><span>${usd(c.anticipo)}</span></div><div class="linea"><span>${f ? L('Hasta el', 'До') + ' ' + fechaLarga(sumarDias(f, -CONFIG.saldoDias)) : L(`${CONFIG.saldoDias} días antes de salir`, `За ${CONFIG.saldoDias} дней до вылета`)}</span><span>${usd(c.total - c.anticipo)}</span></div></div>`;
+function fichas(l, f = '', extra = '') {
+  $('#lista').innerHTML = l.map(p => { const v = cotizar(p, { fecha: f, viajeros: 2 }).porPersona;
+    return `<a class="ficha" href="${base}paquete/${p.id}/${extra}"><canvas data-e="${p.escena}" width="400" height="336" aria-hidden="true"></canvas><div><h3>${T(p.nombre)}</h3><p class="meta">${ruta(p)} · ${dias(diasDe(p))}${p.noches ? ' · ' + noches(p.noches) : ''}</p><p>${T(p.corto)}</p><p class="precio"><b>${usd(v)}</b><span>${f ? L('por persona', 'за человека') : L('por persona, desde', 'за человека, от')}</span></p><p class="separa">${separa(v)}</p></div></a>`; }).join('');
+  $$('#lista canvas').forEach(c => escena(c, c.dataset.e));
+}
+
+// ---------- reservas: la web es estática; la solicitud se guarda en este navegador y el cliente la envía por WhatsApp o correo ----------
+const canal = CONFIG.whatsapp || CONFIG.correo;
+const guardadas = () => { try { return JSON.parse(sacar('pruebas')) || []; } catch { return []; } };
+function crearReserva(d) {
+  const p = paquete(d.paquete), c = cotizar(p, { fecha: d.fecha, viajeros: d.viajeros.length, extras: d.extras });
+  const codigo = (canal ? 'GTR-' : 'DEMO-') + Array.from(crypto.getRandomValues(new Uint8Array(6)), n => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[n % 31]).join('');
+  const r = { ...d, codigo, estado: canal ? 'porenviar' : 'prueba', tipo: p.tipo, hasta: sumarDias(d.fecha, diasDe(p) - 1), ...c, contacto: { ...d.contacto, correo: d.contacto.correo.trim().toLowerCase() } };
+  localStorage.setItem('pruebas', JSON.stringify([...guardadas(), r].slice(-20)));
+  return r;
+}
+function buscarReserva(codigo, correo) {
+  const r = guardadas().find(r => r.codigo === codigo.trim().toUpperCase() && r.contacto.correo === correo.trim().toLowerCase());
+  if (!r) throw Error('noexiste');
+  return r;
+}
+function enlaceEnvio(r) {
+  const p = paquete(r.paquete), sit = { residente: 'ciudadano o residente', visa: 'tiene visa', boleto: 'tiene boleto de salida', nose: 'necesita orientación' };
+  const t = [`Solicitud de viaje ${r.codigo}`, `Paquete: ${p.nombre.es} (${TIPOS[r.tipo].es})`, `Fechas: ${r.fecha} a ${r.hasta}`,
+    `Viajeros: ${r.viajeros.map(v => `${v.nombre} (${v.nacionalidad})`).join(', ')}`,
+    r.extras.length && `Extras: ${r.extras.map(e => EXTRAS[e].es).join(', ')}`,
+    r.situacion && `Situación migratoria: ${sit[r.situacion]}`,
+    `Total en la web: US$ ${r.total}`, `Pago: ${r.pago === 'anticipo' ? 'anticipo de US$ ' + r.anticipo : 'total'}`,
+    `Contacto: ${r.contacto.nombre}, ${r.contacto.correo}, ${r.contacto.telefono}`,
+    r.comentario && `Comentario: ${r.comentario}`, r.idioma === 'ru' && 'Idioma: ruso'].filter(Boolean).join('\n');
+  return CONFIG.whatsapp ? `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}` : `mailto:${CONFIG.correo}?subject=${encodeURIComponent('Solicitud de viaje ' + r.codigo)}&body=${encodeURIComponent(t)}`;
+}
+const errores = e => e.message === 'noexiste'
+  ? L('No hay una solicitud con ese código y ese correo en este navegador.', 'В этом браузере нет заявки с таким кодом и почтой.')
+  : L('Tu navegador no pudo guardar la solicitud. Prueba fuera del modo privado; tus datos siguen aquí.', 'Браузер не смог сохранить заявку. Попробуйте вне приватного режима: данные остались на странице.');
 
 // ---------- páginas ----------
 const paginas = {
@@ -76,18 +122,27 @@ const paginas = {
         : libres.length ? L(`Precio por persona para salir el ${fechaLarga(f)}, con vuelo.`, `Цена за человека с перелётом, вылет ${fechaLarga(f)}.`) + (libres.length < l.length ? ' ' + motivo(l.find(p => problemaFecha(p, f)), f) : '')
         : l.length ? motivo(l[0], f) : '';
       const extra = `?viajeros=${n}${f && libres.length ? '&fecha=' + f : ''}`;
-      $('#lista').innerHTML = libres.map(p => `<a class="ficha" href="${base}paquete/${p.id}/${extra}"><canvas data-e="${p.escena}" width="400" height="336" aria-hidden="true"></canvas><div><h3>${T(p.nombre)}</h3><p class="meta">${ruta(p)} · ${dias(diasDe(p))}${p.noches ? ' · ' + noches(p.noches) : ''}</p><p>${T(p.corto)}</p><p class="precio"><b>${usd(val(p))}</b><span>${f ? L('por persona', 'за человека') : L('por persona, desde', 'за человека, от')}</span></p></div></a>`).join('');
-      $$('#lista canvas').forEach(c => escena(c, c.dataset.e));
+      fichas(libres, f, extra);
     };
     const ir = () => $('#paquetes').scrollIntoView();
     $$('[name=tipo], #origen, #fecha, #viajeros, #orden').forEach(e => e.onchange = pinta);
-    $('#buscador').onsubmit = e => { e.preventDefault(); pinta(); ir(); };
+    $('#buscador').onsubmit = e => { e.preventDefault(); pinta(); ir(); medir('buscar_viaje', { tipo: tipo(), origen: origen.value, mes_salida: fecha.value.slice(0, 7) || 'sin fecha', viajeros: +$('#viajeros').value }); };
     $$('[data-ir]').forEach(b => b.onclick = () => { $(`[name=tipo][value=${b.dataset.ir}]`).checked = true; pinta(); ir(); });
     alCambiar.push(pinta);
+    let u = null; try { u = JSON.parse(sacar('ultimo')); } catch {}
+    const pu = u && paquete(u.id);
+    if (pu) {
+      const f = problemaFecha(pu, u.fecha) ? '' : u.fecha, n = nViajeros(u.viajeros), caja = $('#seguir');
+      alCambiar.push(() => {
+        caja.innerHTML = `<p><strong>${L('Sigue donde quedaste:', 'Вы смотрели:')}</strong> ${T(pu.nombre)}${f ? ', ' + fechaLarga(f) : ''}, ${personas(n)}</p><a class="boton" href="${base}paquete/${pu.id}/?viajeros=${n}${f ? '&fecha=' + f : ''}">${L('Ver el viaje', 'Открыть')}</a><button class="quitar" type="button">${L('Quitar', 'Убрать')}</button>`;
+        caja.querySelector('button').onclick = () => { try { localStorage.removeItem('ultimo'); } catch {} caja.remove(); };
+      });
+      caja.hidden = false;
+    }
   },
 
   paquete() {
-    const p = paquete(idPaquete); let f = q.get('fecha') || '', n = nViajeros(q.get('viajeros'));
+    const p = paquete(idPaquete); medir('ver_paquete', { paquete: idPaquete, tipo: p.tipo }); let f = q.get('fecha') || '', n = nViajeros(q.get('viajeros'));
     const si = () => [
       p.tipo === 'idavuelta' ? L('Vuelo de ida y vuelta con escala', 'Перелёт туда и обратно с пересадкой') : L('Vuelo de un tramo con escala', 'Перелёт в одну сторону с пересадкой'),
       p.maletas ? L('Dos maletas de 23 kg y equipaje de mano', 'Два места багажа по 23 кг и ручная кладь') : L('Una maleta de 23 kg y equipaje de mano', 'Одно место багажа 23 кг и ручная кладь'),
@@ -104,7 +159,8 @@ const paginas = {
       document.title = `${T(p.nombre)} | Go to Russia`;
       const min = cotizar(p, { fecha: '', viajeros: 2 }).porPersona;
       $('#paquete').innerHTML = `<section class="cartel"><canvas id="esc" width="400" height="336" aria-hidden="true"></canvas><div><h1>${T(p.nombre)}</h1><p>${T(p.corto)}</p><p>${T(TIPOS[p.tipo])} · ${ruta(p)} · ${dias(diasDe(p))}${p.noches ? ' · ' + noches(p.noches) : ''}</p><p class="precio"><b>${usd(min)}</b><span>${L('por persona, desde', 'за человека, от')}</span></p><a class="boton claro" href="#cotiza">${L('Calcular mi viaje', 'Рассчитать поездку')}</a></div></section>
-      <div class="banda dos"><div><h2>${L('Día por día', 'По дням')}</h2>${p.dias.map(d => `<div class="dia"><b>${L(d.dia.includes('–') ? 'Días' : 'Día', d.dia.includes('–') ? 'Дни' : 'День')} ${d.dia}</b><p>${T(d)}</p></div>`).join('')}
+      <div class="banda dos"><div><h2>${L('Cuánto cuesta cada mes', 'Цены по месяцам')}</h2><div class="meses">${preciosPorMes(p).map(x => { const d = new Date(x.mes + '-01T00:00:00Z'), n = MESES(d.getUTCMonth() + 1), a = x.mes.slice(0, 4); return `<button type="button" data-mes="${x.mes}" ${x.fecha ? `data-fecha="${x.fecha}"` : 'disabled'} class="${x.alta ? 'alta' : ''}"><span>${n} ${a}</span><b>${x.fecha ? usd(x.precio) : L('Sin salidas', 'Нет выездов')}</b></button>`; }).join('')}</div><p class="suave">${L('Por persona, en habitación doble. En amarillo, temporada alta. Elige un mes y ajusta el día en el cálculo.', 'За человека в двухместном номере. Жёлтым отмечен высокий сезон. Выберите месяц и уточните день в расчёте.')}</p>
+      <h2 style="margin-top:44px">${L('Día por día', 'По дням')}</h2>${p.dias.map(d => `<div class="dia"><b>${L(d.dia.includes('–') ? 'Días' : 'Día', d.dia.includes('–') ? 'Дни' : 'День')} ${d.dia}</b><p>${T(d)}</p></div>`).join('')}
       ${p.nota ? `<p class="nota" style="margin-top:18px">${T(p.nota)}</p>` : ''}
       <h2 style="margin-top:44px">${L('Qué incluye', 'Что входит')}</h2><ul class="incluye">${si().map(x => `<li>${x}</li>`).join('')}</ul>
       <h2>${L('Qué no incluye', 'Что не входит')}</h2><ul class="incluye no">${no().map(x => `<li>${x}</li>`).join('')}</ul></div>
@@ -112,7 +168,10 @@ const paginas = {
       escena($('#esc'), p.escena);
       const i = $('#k-fecha'), s = $('#k-n'); limites(i); i.value = f; opcionesViajeros(s, n);
       const calc = () => { f = i.value; n = +s.value; const e = f ? motivo(p, f) : ''; $('#k-e').textContent = e; i.setAttribute('aria-invalid', !!e);
-        const c = cotizar(p, { fecha: e ? '' : f, viajeros: n }); $('#k-r').innerHTML = desglose(c) + (f && !e ? `<p>${p.tipo === 'idavuelta' ? L('Regresas el', 'Возвращение:') : L('Termina el', 'Окончание:')} ${fechaLarga(sumarDias(f, diasDe(p) - 1))}.${c.alta ? ' ' + L('Es temporada alta (+12 %).', 'Высокий сезон (+12 %).') : ''}</p>` : ''); };
+        const c = cotizar(p, { fecha: e ? '' : f, viajeros: n }); guardar('ultimo', JSON.stringify({ id: p.id, fecha: e ? '' : f, viajeros: n }));
+        $$('[data-mes]').forEach(b => b.setAttribute('aria-pressed', !e && f.startsWith(b.dataset.mes)));
+        $('#k-r').innerHTML = desglose(c) + partes(c, e ? '' : f) + (f && !e ? `<p>${p.tipo === 'idavuelta' ? L('Regresas el', 'Возвращение:') : L('Termina el', 'Окончание:')} ${fechaLarga(sumarDias(f, diasDe(p) - 1))}.${c.alta ? ' ' + L('Es temporada alta (+12 %).', 'Высокий сезон (+12 %).') : ''}</p>` : ''); };
+      $$('[data-fecha]').forEach(b => b.onclick = () => { i.value = b.dataset.fecha; calc(); $('#cotiza').scrollIntoView({ block: 'nearest' }); medir('elegir_mes', { paquete: p.id, mes_salida: b.dataset.mes }); });
       i.onchange = s.onchange = calc; if (f) calc(); else { calc(); $('#k-e').textContent = ''; }
       $('#k-ir').onclick = () => { const e = motivo(p, i.value); if (e) { $('#k-e').textContent = e; i.setAttribute('aria-invalid', true); i.focus(); return; } location.href = `${base}reservar/?paquete=${p.id}&fecha=${i.value}&viajeros=${s.value}`; };
     };
@@ -141,7 +200,7 @@ const paginas = {
     sel.onchange = () => { elegido = sel.value; marcados = new Set([...marcados].filter(e => extrasDe(paquete(elegido)).includes(e))); pinta(); }; fe.onchange = calc; nv.onchange = () => { lista(); calc(); };
     $('#r-extras').onchange = e => { e.target.checked ? marcados.add(e.target.value) : marcados.delete(e.target.value); calc(); };
     form.oninput = e => { if (e.target !== fe && e.target.checkValidity?.()) e.target.removeAttribute('aria-invalid'); };
-    form.onsubmit = async ev => {
+    form.onsubmit = ev => {
       ev.preventDefault(); const err = $('#e-general'); err.textContent = '';
       const p = paquete(elegido), mf = motivo(p, fe.value); if (mf) { $('#e-fecha').textContent = mf; fe.setAttribute('aria-invalid', true); fe.focus(); return; }
       form.querySelectorAll('input').forEach(i => { if (i.type !== 'text' || i.value.trim()) return; i.value = ''; });
@@ -151,7 +210,7 @@ const paginas = {
       const d = new FormData(form), b = form.querySelector('button.grande'); b.disabled = true;
       try {
         const datos = { paquete: elegido, fecha: fe.value, viajeros: personasForm(), extras: [...marcados], situacion: d.get('situacion'), contacto: { nombre: d.get('nombre'), correo: d.get('correo'), telefono: d.get('telefono') }, comentario: d.get('comentario'), pago: d.get('pago'), acepta: true, idioma };
-        const { codigo } = await api('reservas', datos);
+        const { codigo } = crearReserva(datos);
         try { sessionStorage.setItem('recien', JSON.stringify({ codigo, correo: datos.contacto.correo })); } catch {}
         location.href = base + 'mi-viaje/';
       } catch (e) { err.textContent = errores(e); b.disabled = false; }
@@ -161,39 +220,25 @@ const paginas = {
 
   'mi-viaje'() {
     let r = null, nueva = false;
-    const estados = { prueba: ['Prueba, no enviada', 'Тест, не отправлено'], solicitada: ['Solicitud recibida', 'Заявка получена'], confirmada: ['Confirmada, lista para pagar', 'Подтверждена, ожидает оплаты'], pagada: ['Pagada', 'Оплачена'], cancelada: ['Cancelada', 'Отменена'] };
-    const que = () => ({ prueba: L('Esta versión de la web es una muestra: tu solicitud quedó solo en este navegador y nadie la recibió.', 'Это демонстрационная версия: заявка сохранена только в этом браузере и никому не отправлена.'), solicitada: L('Estamos revisando vuelos y hotel. Todavía no tienes que pagar.', 'Мы проверяем рейсы и отель. Платить пока не нужно.'), confirmada: L('Tu vuelo y hotel están disponibles. Te enviaremos cómo pagar.', 'Рейс и отель доступны. Мы пришлём способ оплаты.'), pagada: L('Tu viaje está pagado.', 'Ваша поездка оплачена.'), cancelada: L('Esta reserva fue cancelada.', 'Эта заявка отменена.') })[r.estado];
+    const estados = { prueba: ['Prueba, no enviada', 'Тест, не отправлено'], porenviar: ['Falta enviarla', 'Осталось отправить'] };
+    const que = () => ({ prueba: L('Esta versión de la web es una muestra: tu solicitud quedó solo en este navegador y nadie la recibió.', 'Это демонстрационная версия: заявка сохранена только в этом браузере и никому не отправлена.'), porenviar: L('Todavía no la hemos recibido: pulsa el botón para enviárnosla. No pagas nada hasta que confirmemos.', 'Мы её ещё не получили: нажмите кнопку, чтобы отправить. Оплата только после подтверждения.') })[r.estado];
     const pinta = () => { if (!r) return; const p = paquete(r.paquete);
-      $('#c-res').innerHTML = `<div class="boleto">${nueva ? `<h2>${r.estado === 'prueba' ? L('Así se verá tu reserva', 'Так будет выглядеть заявка') : L('Recibimos tu solicitud', 'Мы получили вашу заявку')}</h2>` : ''}<p>${L('Código de viaje', 'Код поездки')}</p><p class="cifra">${esc(r.codigo)}</p><p><strong>${L(...estados[r.estado])}.</strong> ${que()}</p>
-      <h3>${T(p.nombre)}</h3><p>${T(TIPOS[r.tipo])} · ${ruta(p)}<br>${fechaLarga(r.fecha)} – ${fechaLarga(r.hasta)}<br>${r.viajeros.map(v => esc(v.nombre)).join(', ')}</p>${desglose(r)}<p>${r.pago === 'anticipo' ? L(`Anticipo al confirmar: ${usd(r.anticipo)}`, `Предоплата после подтверждения: ${usd(r.anticipo)}`) : L('Elegiste pagar el total al confirmar.', 'Вы выбрали полную оплату после подтверждения.')}</p>${nueva && r.estado !== 'prueba' ? `<p>${L('Guarda el código: con él y tu correo puedes volver a esta página.', 'Сохраните код: с ним и почтой вы сможете вернуться на эту страницу.')}</p>` : ''}<button class="boton" type="button" id="imprimir">${L('Imprimir o guardar en PDF', 'Распечатать или сохранить PDF')}</button></div>`;
-      $('#imprimir').onclick = () => print(); };
-    const buscar = async (codigo, correo) => { $('#c-error').textContent = ''; try { r = await api('mi-viaje', { codigo, correo }); pinta(); $('#c-res').focus(); } catch (e) { r = null; $('#c-res').innerHTML = ''; $('#c-error').textContent = errores(e); } };
+      $('#c-res').innerHTML = `<div class="boleto">${nueva ? `<h2>${r.estado === 'prueba' ? L('Así se verá tu reserva', 'Так будет выглядеть заявка') : L('Tu solicitud está lista', 'Ваша заявка готова')}</h2>` : ''}<p>${L('Código de viaje', 'Код поездки')}</p><p class="cifra">${esc(r.codigo)}</p><p><strong>${L(...estados[r.estado])}.</strong> ${que()}</p>
+      <h3>${T(p.nombre)}</h3><p>${T(TIPOS[r.tipo])} · ${ruta(p)}<br>${fechaLarga(r.fecha)} – ${fechaLarga(r.hasta)}<br>${r.viajeros.map(v => esc(v.nombre)).join(', ')}</p>${desglose(r)}<p>${r.pago === 'anticipo' ? L(`Anticipo al confirmar: ${usd(r.anticipo)}`, `Предоплата после подтверждения: ${usd(r.anticipo)}`) : L('Elegiste pagar el total al confirmar.', 'Вы выбрали полную оплату после подтверждения.')}</p>${nueva && r.estado !== 'prueba' ? `<p>${L('Con el código y tu correo puedes volver a verla en este mismo navegador.', 'С кодом и почтой вы сможете открыть заявку в этом же браузере.')}</p>` : ''}<div class="acciones">${r.estado === 'porenviar' ? `<button class="boton" type="button" id="enviar">${CONFIG.whatsapp ? L('Enviar por WhatsApp', 'Отправить в WhatsApp') : L('Enviar por correo', 'Отправить по почте')}</button>` : ''}<button class="boton claro" type="button" id="imprimir">${L('Imprimir o guardar en PDF', 'Распечатать или сохранить PDF')}</button></div></div>`;
+      $('#imprimir').onclick = () => print();
+      // Es un botón y no un enlace: Google Analytics registra la dirección de los enlaces externos, y esta lleva los datos del cliente.
+      if ($('#enviar')) $('#enviar').onclick = () => { medir('enviar_solicitud', { paquete: r.paquete, canal: CONFIG.whatsapp ? 'whatsapp' : 'correo' }); if (CONFIG.whatsapp) open(enlaceEnvio(r), '_blank', 'noopener'); else location.href = enlaceEnvio(r); }; };
+    const buscar = (codigo, correo) => { $('#c-error').textContent = ''; try { r = buscarReserva(codigo, correo); pinta(); $('#c-res').focus(); } catch (e) { r = null; $('#c-res').innerHTML = ''; $('#c-error').textContent = errores(e); } };
     $('#consulta').onsubmit = e => { e.preventDefault(); nueva = false; buscar($('#c-codigo').value, $('#c-correo').value); };
     alCambiar.push(pinta);
-    try { const n = JSON.parse(sessionStorage.getItem('recien')); if (n) { sessionStorage.removeItem('recien'); nueva = true; $('#c-codigo').value = n.codigo; $('#c-correo').value = n.correo; buscar(n.codigo, n.correo); } } catch {}
+    try { const n = JSON.parse(sessionStorage.getItem('recien')); if (n) { sessionStorage.removeItem('recien'); nueva = true; const h = guardadas().find(x => x.codigo === n.codigo); if (h) medir('solicitud_lista', { paquete: h.paquete, tipo: h.tipo, mes_salida: h.fecha.slice(0, 7), viajeros: h.viajeros.length, currency: 'USD', value: h.total }); $('#c-codigo').value = n.codigo; $('#c-correo').value = n.correo; buscar(n.codigo, n.correo); } } catch {}
   },
 
-  reclamaciones() {
-    const f = $('#reclamo');
-    if (conApi !== 'si') { $('#l-estatico').hidden = false; f.querySelectorAll('input,textarea,button').forEach(e => e.disabled = true); return; }
-    f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('button'); b.disabled = true; $('#l-error').textContent = '';
-      try { const { codigo } = await api('reclamos', Object.fromEntries(new FormData(f))); f.hidden = true; $('#l-listo').innerHTML = `<div class="boleto"><p>Registramos tu caso con este código:</p><p class="cifra">${esc(codigo)}</p><p>Guárdalo como constancia.</p></div>`; $('#l-listo').focus(); } catch (x) { $('#l-error').textContent = errores(x); b.disabled = false; } };
-  },
-
-  panel() {
-    let clave = '';
-    const pedir = async (ruta, b) => { const r = await fetch(base + 'api/panel' + ruta, { method: b ? 'POST' : 'GET', headers: { 'x-clave': clave, ...(b && { 'Content-Type': 'application/json' }) }, body: b && JSON.stringify(b) }); if (!r.ok) throw Error(r.status === 401 ? 'La clave no es correcta.' : 'No se pudo completar. Inténtalo otra vez.'); return r.json(); };
-    const SIT = { residente: 'Ciudadano o residente', visa: 'Tiene visa', boleto: 'Tiene boleto de salida', nose: 'Necesita orientación' };
-    const cargar = async () => { const { reservas, reclamos } = await pedir('');
-      $('#entrar').hidden = true;
-      $('#p-datos').innerHTML = `<h2>${reservas.length} ${reservas.length === 1 ? 'reserva' : 'reservas'}</h2>` + (reservas.length ? `<div class="rueda"><table><thead><tr><th>Código</th><th>Paquete</th><th>Salida</th><th>Viajeros</th><th>Contacto</th><th>Total</th><th>Estado</th></tr></thead><tbody>${reservas.toReversed().map(r => `<tr><td>${esc(r.codigo)}</td><td>${esc(paquete(r.paquete)?.nombre.es || r.paquete)}${r.extras.length ? '<br>Extras: ' + r.extras.map(e => esc(EXTRAS[e]?.es || e)).join(', ') : ''}${r.situacion ? '<br>' + SIT[r.situacion] : ''}</td><td>${esc(r.fecha)}</td><td>${r.viajeros.map(v => esc(`${v.nombre} (${v.nacionalidad})`)).join('<br>')}</td><td>${esc(r.contacto.nombre)}<br>${esc(r.contacto.correo)}<br>${esc(r.contacto.telefono)}${r.comentario ? '<br><em>' + esc(r.comentario) + '</em>' : ''}</td><td>${usd(r.total)}<br>${r.pago === 'anticipo' ? 'Anticipo ' + usd(r.anticipo) : 'Pago total'}</td><td><select aria-label="Estado de ${esc(r.codigo)}" data-c="${esc(r.codigo)}">${['solicitada', 'confirmada', 'pagada', 'cancelada'].map(e => `<option ${e === r.estado ? 'selected' : ''}>${e}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>` : '<p>Cuando alguien envíe una solicitud aparecerá aquí.</p>')
-        + `<h2>${reclamos.length} ${reclamos.length === 1 ? 'reclamo' : 'reclamos'}</h2>` + reclamos.toReversed().map(r => `<details><summary>${esc(r.codigo)} · ${esc(r.clase)} · ${esc(r.nombre)}</summary><p>${esc(r.detalle)}</p><p><strong>Pide:</strong> ${esc(r.pedido)}</p><p>${esc(r.correo)} · ${esc(r.telefono)} · ${esc(r.domicilio)}</p></details>`).join('');
-      $$('[data-c]').forEach(s => s.onchange = async () => { try { await pedir('/estado', { codigo: s.dataset.c, estado: s.value }); $('#p-error').textContent = ''; } catch (e) { $('#p-error').textContent = e.message; cargar(); } }); };
-    $('#entrar').onsubmit = async e => { e.preventDefault(); clave = $('#clave').value; $('#p-error').textContent = ''; try { await cargar(); } catch (x) { $('#p-error').textContent = x.message; } };
-  },
+  reclamaciones() { $$('#reclamo input, #reclamo textarea, #reclamo button').forEach(e => { e.disabled = true; }); },
 };
 
 $('#aviso').hidden = !CONFIG.demo;
 $('#empresa').textContent = [CONFIG.razonSocial, CONFIG.ruc && 'RUC ' + CONFIG.ruc, CONFIG.direccion, CONFIG.correo, CONFIG.whatsapp && 'WhatsApp +' + CONFIG.whatsapp].filter(Boolean).join(' · ');
 paginas[pagina]?.();
+if ($('[data-ids]')) { const l = $('#lista').dataset.ids.split(',').map(paquete); alCambiar.push(() => fichas(l)); escena($('.cartel canvas'), $('.cartel canvas').dataset.e); }
 traducir();

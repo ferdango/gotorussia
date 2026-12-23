@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="/gotorussia/public/css/sitio.css">
 <script type="module" src="/gotorussia/public/js/app.js"></script>
 </head>
-<body data-pagina="reclamaciones" data-base="/gotorussia/" data-api="no" data-id="">
+<body data-pagina="reclamaciones" data-base="/gotorussia/" data-id="" data-lang="es">
 <a class="saltar" href="#contenido" data-ru="К содержанию">Ir al contenido</a>
 <p class="aviso" id="aviso" hidden data-ru="Тестовая версия: цены ориентировочные, оплата не принимается.">Versión de prueba: precios referenciales y todavía no se cobra nada.</p>
 <header class="cab">
@@ -32,7 +32,7 @@
 <main id="contenido">
 <div class="banda angosta">
   <h1 data-ru="Книга жалоб">Libro de reclamaciones</h1>
-  <p class="nota" id="l-estatico" hidden>Este formulario todavía no está activo: esta versión de prueba no puede recibir reclamos.</p>
+  <p class="nota">Este formulario todavía no está activo: esta versión de prueba no puede recibir reclamos.</p>
   <p>Un <strong>reclamo</strong> es por el servicio contratado. Una <strong>queja</strong> es por la atención recibida.</p>
   <form id="reclamo">
     <fieldset class="opciones"><legend>Tipo</legend>
@@ -45,10 +45,8 @@
     <label class="campo"><span>Código de viaje (opcional)</span><input id="l-reserva" name="reserva" maxlength="20"></label>
     <label class="campo"><span>Qué pasó</span><textarea id="l-detalle" name="detalle" rows="5" required minlength="10" maxlength="3000"></textarea></label>
     <label class="campo"><span>Qué pides</span><textarea id="l-pedido" name="pedido" rows="3" required minlength="5" maxlength="1000"></textarea></label>
-    <p class="error" id="l-error" role="alert"></p>
     <button class="boton">Registrar</button>
   </form>
-  <div id="l-listo" tabindex="-1"></div>
 </div>
 
 </main>
@@ -61,9 +59,16 @@
   <nav aria-label="Pie">
     <a href="/gotorussia/#paquetes" data-ru="Пакеты">Paquetes</a>
     <a href="/gotorussia/mi-viaje/" data-ru="Моя поездка">Mi viaje</a>
+    <a href="/gotorussia/viajar-a-rusia-desde-lima/" data-ru="Из Лимы в Россию">Viajar a Rusia desde Lima</a>
+    <a href="/gotorussia/estudiar-en-rusia/" data-ru="Учёба в России">Estudiar en Rusia</a>
+    <a href="/gotorussia/tury-v-peru/" data-ru="Туры в Перу из Москвы">Viajes al Perú desde Moscú</a>
     <a href="/gotorussia/condiciones/" data-ru="Условия и конфиденциальность">Condiciones y privacidad</a>
     <a href="/gotorussia/reclamaciones/" data-ru="Книга жалоб">Libro de reclamaciones</a>
   </nav>
 </footer>
+<section class="permiso" id="permiso" aria-label="Cookies" hidden>
+  <p data-ru="Можно ли измерять посещения сайта? Мы используем Google Analytics, чтобы понять, какие поездки вас интересуют. Имя и контакты туда не передаются.">¿Nos dejas medir tus visitas? Usamos Google Analytics para saber qué viajes interesan. No le enviamos tu nombre ni tus datos de contacto.</p>
+  <div class="acciones"><button class="boton" type="button" data-permiso="no" data-ru="Не разрешать">No permitir</button><button class="boton" type="button" data-permiso="si" data-ru="Разрешить">Permitir</button></div>
+</section>
 </body>
 </html>

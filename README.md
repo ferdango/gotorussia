@@ -1,31 +1,22 @@
 # Go to Russia
 
-Web de paquetes de viaje entre Perú y Rusia: ida, vuelta o ida y vuelta. En español y ruso.
+Web estática de paquetes de viaje entre Perú y Rusia: ida, vuelta o ida y vuelta. En español y ruso.
 
-Vista de prueba: https://ferdango.github.io/gotorussia/
+https://ferdango.github.io/gotorussia/
 
-## Dos formas de usarla
+## Cómo llegan las solicitudes
 
-| | GitHub Pages | Servidor Node |
-|---|---|---|
-| Catálogo, precios y calculadora | Sí | Sí |
-| Recibir reservas y reclamos | No, solo muestra cómo sería | Sí |
-| Panel de reservas (`/panel`) | No | Sí |
-
-## Servidor
-
-Necesita Node 20 o superior y no usa dependencias.
-
-```bash
-npm start
-```
-
-Abre http://localhost:4321. La primera vez crea `.env` con la clave del panel (`ADMIN_KEY`). Las reservas se guardan en `data/`. Ninguno de los dos se sube al repositorio. En un hosting define `HOST=0.0.0.0` y `PORT`, y usa HTTPS.
+La web no tiene servidor. El cliente arma su solicitud y la envía por WhatsApp o correo con un botón. Para activarlo, completa `whatsapp` o `correo` en `public/js/catalogo.js`. Si los dos están vacíos, la web muestra la reserva como una prueba que nadie recibe.
 
 ## Cambiar contenido
 
-- Paquetes, precios, extras, WhatsApp, correo y RUC: `public/js/catalogo.js`.
-- Textos de las páginas: `pages/`. El ruso va en el atributo `data-ru`.
-- Después de cada cambio, `npm run construir` regenera las páginas de GitHub Pages. No edites a mano `index.html`, `paquete/`, `reservar/` ni las demás carpetas generadas.
+- Paquetes, precios, extras y datos de la empresa: `public/js/catalogo.js`.
+- Textos: `pages/`. El ruso va en el atributo `data-ru`.
+- Páginas para buscadores: `viajar-a-rusia-desde-lima`, `estudiar-en-rusia` y `tury-v-peru` (sale en ruso). Google no las mostrará mientras `demo` sea `true`.
+- Después de cada cambio ejecuta `npm run construir` (Node 20 o superior). No edites a mano `index.html`, `paquete/`, `reservar/` ni las demás carpetas generadas.
 
-`npm test` revisa precios, fechas, reservas y que no se expongan archivos privados.
+## Medición
+
+Pon el ID de Google Analytics 4 en `analitica`, dentro de `public/js/catalogo.js`. Con el campo vacío no se carga nada. Con ID, la web pide permiso antes de medir.
+
+Eventos: `buscar_viaje`, `ver_paquete`, `elegir_mes`, `solicitud_lista`, `enviar_solicitud`. Para ver sus datos (`paquete`, `tipo`, `origen`, `mes_salida`, `viajeros`, `canal`) en los informes, créalos como dimensiones personalizadas en Google Analytics.

@@ -1,7 +1,7 @@
 <!-- Libro de reclamaciones | Registra un reclamo o una queja ante Go to Russia. -->
 <div class="banda angosta">
   <h1 data-ru="Книга жалоб">Libro de reclamaciones</h1>
-  <p class="nota" id="l-estatico" hidden>Este formulario todavía no está activo: esta versión de prueba no puede recibir reclamos.</p>
+  <p class="nota">Este formulario todavía no está activo: esta versión de prueba no puede recibir reclamos.</p>
   <p>Un <strong>reclamo</strong> es por el servicio contratado. Una <strong>queja</strong> es por la atención recibida.</p>
   <form id="reclamo">
     <fieldset class="opciones"><legend>Tipo</legend>
@@ -14,8 +14,6 @@
     <label class="campo"><span>Código de viaje (opcional)</span><input id="l-reserva" name="reserva" maxlength="20"></label>
     <label class="campo"><span>Qué pasó</span><textarea id="l-detalle" name="detalle" rows="5" required minlength="10" maxlength="3000"></textarea></label>
     <label class="campo"><span>Qué pides</span><textarea id="l-pedido" name="pedido" rows="3" required minlength="5" maxlength="1000"></textarea></label>
-    <p class="error" id="l-error" role="alert"></p>
     <button class="boton">Registrar</button>
   </form>
-  <div id="l-listo" tabindex="-1"></div>
 </div>

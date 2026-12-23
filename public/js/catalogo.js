@@ -1,13 +1,15 @@
-// Catálogo y reglas de precio. Lo usan la web y el servidor: se edita solo aquí.
+// Catálogo y reglas de precio. Se edita solo aquí.
 // Los precios son REFERENCIALES (USD por persona, en habitación doble) hasta que Go to Russia los confirme.
 export const CONFIG = {
   demo: true,            // true = muestra el aviso de versión de prueba. Pasar a false al lanzar.
-  whatsapp: '',          // PENDIENTE: solo dígitos con código de país, p. ej. 51XXXXXXXXX
-  correo: '',            // PENDIENTE
+  whatsapp: '',          // PENDIENTE, aquí llegan las solicitudes: solo dígitos con código de país, p. ej. 51XXXXXXXXX
+  correo: '',            // PENDIENTE, se usa si no hay WhatsApp
   razonSocial: '',       // PENDIENTE
   ruc: '',               // PENDIENTE
   direccion: '',         // PENDIENTE
   anticipo: 0.3,         // 30 % para separar el viaje
+  saldoDias: 30,         // el saldo se paga esta cantidad de días antes de salir
+  analitica: '',         // PENDIENTE: ID de Google Analytics 4 (G-XXXXXXXXXX). Vacío = no se mide nada ni se pide permiso
   diasMinimos: 30,       // anticipación mínima de la reserva
   maxViajeros: 9,
 };
@@ -163,7 +165,18 @@ export function problemaFecha(p, fecha) {
   return null;
 }
 
-/** Cálculo único del precio. El servidor lo repite y nunca confía en el total que manda el navegador. */
+/** Precio por persona de los próximos 12 meses. fecha = primera salida posible; null si ese mes no se vende. */
+export function preciosPorMes(p) {
+  const min = fechaMinima(), a = +min.slice(0, 4), m = +min.slice(5, 7) - 1;
+  return Array.from({ length: 12 }, (_, i) => {
+    const mes = new Date(Date.UTC(a, m + i, 1)).toISOString().slice(0, 7), dia = i ? mes + '-01' : min;
+    if (problemaFecha(p, dia)) return { mes, fecha: null };
+    const c = cotizar(p, { fecha: dia, viajeros: 2 });
+    return { mes, fecha: dia, precio: c.porPersona, alta: c.alta };
+  });
+}
+
+/** Cálculo único del precio. El total definitivo se confirma antes de cobrar. */
 export function cotizar(p, { fecha, viajeros, extras = [] }) {
   const alta = !!fecha && p.alta.includes(+fecha.slice(5, 7));
   const porPersona = Math.round(p.precio * (alta ? 1.12 : 1) / 10) * 10;
