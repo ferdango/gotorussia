@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reservar | Go to Russia</title>
+<meta name="description" content="Solicita tu paquete de viaje entre Perú y Rusia.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Reservar | Go to Russia">
+<meta property="og:description" content="Solicita tu paquete de viaje entre Perú y Rusia.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#c3142d">
+<link rel="icon" href="/gotorussia/public/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/gotorussia/public/css/sitio.css">
+<script type="module" src="/gotorussia/public/js/app.js"></script>
+</head>
+<body data-pagina="reservar" data-base="/gotorussia/" data-api="no" data-id="">
+<a class="saltar" href="#contenido" data-ru="К содержанию">Ir al contenido</a>
+<p class="aviso" id="aviso" hidden data-ru="Тестовая версия: цены ориентировочные, оплата не принимается.">Versión de prueba: precios referenciales y todavía no se cobra nada.</p>
+<header class="cab">
+  <a class="logo" href="/gotorussia/"><svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v2h1v1h2v3H7v1H6v2H3V7H2V6H0V3h2V2h1z"/><path fill="var(--rojo)" d="M4 1h1v3h3v1H5v3H4V5H1V4h3z"/></svg>Go to Russia</a>
+  <nav aria-label="Principal">
+    <a href="/gotorussia/#paquetes" data-ru="Пакеты">Paquetes</a>
+    <a href="/gotorussia/#antes" data-ru="Перед поездкой">Antes de viajar</a>
+    <a href="/gotorussia/mi-viaje/" data-ru="Моя поездка">Mi viaje</a>
+  </nav>
+  <div class="idioma" role="group" aria-label="Idioma / Язык"><button type="button" data-idioma="es" lang="es" aria-label="Español">ES</button><button type="button" data-idioma="ru" lang="ru" aria-label="Русский">RU</button></div>
+</header>
+<main id="contenido">
+<div class="banda reserva">
+  <h1 data-ru="Оформление заявки">Reserva tu viaje</h1>
+  <div class="dos">
+  <form id="reserva" novalidate>
+    <fieldset><legend data-ru="Поездка">Tu viaje</legend>
+      <label class="campo"><span data-ru="Пакет">Paquete</span><select id="r-paquete" name="paquete"></select></label>
+      <div class="par">
+        <label class="campo"><span data-ru="Дата вылета">Fecha de salida</span><input type="date" id="r-fecha" name="fecha" required></label>
+        <label class="campo"><span data-ru="Путешественники">Viajeros</span><select id="r-viajeros" name="viajeros"></select></label>
+      </div>
+      <p class="error" id="e-fecha" role="alert"></p>
+      <div id="r-extras" class="opciones"></div>
+    </fieldset>
+    <fieldset id="r-situacion"><legend data-ru="Ваш статус в стране прибытия">Tu situación en el país de destino</legend>
+      <p class="suave" data-ru="В пакете нет обратного билета. На границе или при посадке могут спросить, на каком основании вы въезжаете.">Este paquete no trae vuelo de regreso. En el embarque o en la frontera pueden preguntarte con qué permiso entras.</p>
+      <div class="opciones">
+        <label><input type="radio" name="situacion" value="residente" required><span data-ru="Гражданин страны или есть вид на жительство">Soy ciudadano o tengo residencia</span></label>
+        <label><input type="radio" name="situacion" value="visa"><span data-ru="Есть учебная, рабочая или другая виза">Tengo visa de estudio, trabajo u otra</span></label>
+        <label><input type="radio" name="situacion" value="boleto"><span data-ru="Въезжаю как турист, есть билет на выезд">Entro como turista y ya tengo boleto de salida</span></label>
+        <label><input type="radio" name="situacion" value="nose"><span data-ru="Пока не знаю, нужна помощь">Todavía no sé, necesito orientación</span></label>
+      </div>
+    </fieldset>
+    <fieldset><legend data-ru="Путешественники">Quiénes viajan</legend>
+      <p class="suave" data-ru="Как в паспорте. Номер паспорта сейчас не нужен.">Como figura en el pasaporte. Todavía no te pedimos el número.</p>
+      <div id="r-lista"></div>
+    </fieldset>
+    <fieldset><legend data-ru="Контакты">Contacto</legend>
+      <label class="campo"><span data-ru="Имя и фамилия">Nombre y apellido</span><input id="r-nombre" name="nombre" autocomplete="name" required minlength="3" maxlength="100"></label>
+      <div class="par">
+        <label class="campo"><span data-ru="Эл. почта">Correo</span><input id="r-correo" type="email" name="correo" autocomplete="email" required maxlength="120"></label>
+        <label class="campo"><span data-ru="Телефон или WhatsApp">Teléfono o WhatsApp</span><input id="r-telefono" type="tel" name="telefono" autocomplete="tel" required minlength="6" maxlength="30" placeholder="+51"></label>
+      </div>
+      <label class="campo"><span data-ru="Комментарий (необязательно)">Comentario (opcional)</span><textarea id="r-comentario" name="comentario" rows="3" maxlength="1000"></textarea></label>
+    </fieldset>
+    <fieldset><legend data-ru="Оплата после подтверждения">Cómo pagarás cuando confirmemos</legend>
+      <div class="opciones">
+        <label><input type="radio" name="pago" value="anticipo" checked><span id="p-anticipo"></span></label>
+        <label><input type="radio" name="pago" value="total"><span id="p-total"></span></label>
+      </div>
+    </fieldset>
+    <label class="acepta"><input type="checkbox" name="acepta" id="r-acepta" required><span><span data-ru="Я принимаю условия и обработку моих данных для этой заявки.">Acepto las condiciones y el uso de mis datos para atender esta reserva.</span> <a href="/gotorussia/condiciones/" target="_blank" data-ru="Прочитать">Leer condiciones</a></span></label>
+    <p class="error" id="e-general" role="alert"></p>
+    <button class="boton grande" data-ru="Отправить заявку">Enviar solicitud</button>
+    <p class="suave" data-ru="Сейчас вы ничего не платите.">Hoy no pagas nada.</p>
+  </form>
+  <aside class="resumen" id="resumen" aria-live="polite"></aside>
+  </div>
+</div>
+
+</main>
+<footer class="pie">
+  <div>
+    <p class="logo">Go to Russia</p>
+    <p data-ru="Туристические пакеты между Перу и Россией.">Paquetes de viaje entre Perú y Rusia.</p>
+    <p id="empresa"></p>
+  </div>
+  <nav aria-label="Pie">
+    <a href="/gotorussia/#paquetes" data-ru="Пакеты">Paquetes</a>
+    <a href="/gotorussia/mi-viaje/" data-ru="Моя поездка">Mi viaje</a>
+    <a href="/gotorussia/condiciones/" data-ru="Условия и конфиденциальность">Condiciones y privacidad</a>
+    <a href="/gotorussia/reclamaciones/" data-ru="Книга жалоб">Libro de reclamaciones</a>
+  </nav>
+</footer>
+</body>
+</html>

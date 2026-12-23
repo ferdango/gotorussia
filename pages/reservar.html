@@ -1,0 +1,49 @@
+<!-- Reservar | Solicita tu paquete de viaje entre Perú y Rusia. -->
+<div class="banda reserva">
+  <h1 data-ru="Оформление заявки">Reserva tu viaje</h1>
+  <div class="dos">
+  <form id="reserva" novalidate>
+    <fieldset><legend data-ru="Поездка">Tu viaje</legend>
+      <label class="campo"><span data-ru="Пакет">Paquete</span><select id="r-paquete" name="paquete"></select></label>
+      <div class="par">
+        <label class="campo"><span data-ru="Дата вылета">Fecha de salida</span><input type="date" id="r-fecha" name="fecha" required></label>
+        <label class="campo"><span data-ru="Путешественники">Viajeros</span><select id="r-viajeros" name="viajeros"></select></label>
+      </div>
+      <p class="error" id="e-fecha" role="alert"></p>
+      <div id="r-extras" class="opciones"></div>
+    </fieldset>
+    <fieldset id="r-situacion"><legend data-ru="Ваш статус в стране прибытия">Tu situación en el país de destino</legend>
+      <p class="suave" data-ru="В пакете нет обратного билета. На границе или при посадке могут спросить, на каком основании вы въезжаете.">Este paquete no trae vuelo de regreso. En el embarque o en la frontera pueden preguntarte con qué permiso entras.</p>
+      <div class="opciones">
+        <label><input type="radio" name="situacion" value="residente" required><span data-ru="Гражданин страны или есть вид на жительство">Soy ciudadano o tengo residencia</span></label>
+        <label><input type="radio" name="situacion" value="visa"><span data-ru="Есть учебная, рабочая или другая виза">Tengo visa de estudio, trabajo u otra</span></label>
+        <label><input type="radio" name="situacion" value="boleto"><span data-ru="Въезжаю как турист, есть билет на выезд">Entro como turista y ya tengo boleto de salida</span></label>
+        <label><input type="radio" name="situacion" value="nose"><span data-ru="Пока не знаю, нужна помощь">Todavía no sé, necesito orientación</span></label>
+      </div>
+    </fieldset>
+    <fieldset><legend data-ru="Путешественники">Quiénes viajan</legend>
+      <p class="suave" data-ru="Как в паспорте. Номер паспорта сейчас не нужен.">Como figura en el pasaporte. Todavía no te pedimos el número.</p>
+      <div id="r-lista"></div>
+    </fieldset>
+    <fieldset><legend data-ru="Контакты">Contacto</legend>
+      <label class="campo"><span data-ru="Имя и фамилия">Nombre y apellido</span><input id="r-nombre" name="nombre" autocomplete="name" required minlength="3" maxlength="100"></label>
+      <div class="par">
+        <label class="campo"><span data-ru="Эл. почта">Correo</span><input id="r-correo" type="email" name="correo" autocomplete="email" required maxlength="120"></label>
+        <label class="campo"><span data-ru="Телефон или WhatsApp">Teléfono o WhatsApp</span><input id="r-telefono" type="tel" name="telefono" autocomplete="tel" required minlength="6" maxlength="30" placeholder="+51"></label>
+      </div>
+      <label class="campo"><span data-ru="Комментарий (необязательно)">Comentario (opcional)</span><textarea id="r-comentario" name="comentario" rows="3" maxlength="1000"></textarea></label>
+    </fieldset>
+    <fieldset><legend data-ru="Оплата после подтверждения">Cómo pagarás cuando confirmemos</legend>
+      <div class="opciones">
+        <label><input type="radio" name="pago" value="anticipo" checked><span id="p-anticipo"></span></label>
+        <label><input type="radio" name="pago" value="total"><span id="p-total"></span></label>
+      </div>
+    </fieldset>
+    <label class="acepta"><input type="checkbox" name="acepta" id="r-acepta" required><span><span data-ru="Я принимаю условия и обработку моих данных для этой заявки.">Acepto las condiciones y el uso de mis datos para atender esta reserva.</span> <a href="{{base}}condiciones/" target="_blank" data-ru="Прочитать">Leer condiciones</a></span></label>
+    <p class="error" id="e-general" role="alert"></p>
+    <button class="boton grande" data-ru="Отправить заявку">Enviar solicitud</button>
+    <p class="suave" data-ru="Сейчас вы ничего не платите.">Hoy no pagas nada.</p>
+  </form>
+  <aside class="resumen" id="resumen" aria-live="polite"></aside>
+  </div>
+</div>

@@ -1,0 +1,11 @@
+<!-- Mi viaje | Consulta el estado de tu reserva con tu código y correo. -->
+<div class="banda angosta">
+  <h1 data-ru="Моя поездка">Mi viaje</h1>
+  <form id="consulta" class="par">
+    <label class="campo"><span data-ru="Код поездки">Código de viaje</span><input id="c-codigo" required maxlength="20" placeholder="GTR-XXXXXXX" autocapitalize="characters" autocomplete="off"></label>
+    <label class="campo"><span data-ru="Эл. почта">Correo</span><input id="c-correo" type="email" required autocomplete="email"></label>
+    <button class="boton" data-ru="Найти">Buscar mi viaje</button>
+  </form>
+  <p class="error" id="c-error" role="alert"></p>
+  <div id="c-res" tabindex="-1"></div>
+</div>

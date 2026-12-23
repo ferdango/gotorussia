@@ -1,0 +1,20 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import os from 'node:os'; import fs from 'node:fs'; import path from 'node:path';
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'gtr-')); process.env.ADMIN_KEY = 'clave-de-prueba';
+const { servidor } = await import('../server.mjs'); const { PAQUETES, cotizar, fechaMinima, sumarDias, paquete, diasDe, problemaFecha } = await import('../public/js/catalogo.js');
+await new Promise(r => servidor.listen(0, '127.0.0.1', r)); const U = `http://127.0.0.1:${servidor.address().port}`; test.after(() => servidor.close());
+const post = (r, b, h = {}) => fetch(U + r, { method: 'POST', headers: { 'Content-Type': 'application/json', ...h }, body: JSON.stringify(b) });
+const buena = () => ({ paquete: 'ida-moscu', fecha: sumarDias(fechaMinima(), 5), viajeros: [{ nombre: 'Ana Prueba', nacionalidad: 'Peruana' }], extras: ['sim'], situacion: 'visa', contacto: { nombre: 'Ana Prueba', correo: 'Ana@Ejemplo.com', telefono: '+51 555 0100' }, pago: 'anticipo', acepta: true, total: 1 });
+test('catálogo coherente', () => { for (const p of PAQUETES) { assert.equal(+p.dias.at(-1).dia, diasDe(p), p.id); assert.ok(p.nombre.ru && p.corto.ru && p.dias.every(d => d.ru)); } });
+test('precio: impar suma individual, par no', () => { const p = paquete('dos-capitales'); assert.equal(cotizar(p, { fecha: '2027-04-10', viajeros: 1 }).total, 3850); assert.equal(cotizar(p, { fecha: '2027-04-10', viajeros: 2 }).total, 6780); assert.equal(cotizar(p, { fecha: '2027-07-10', viajeros: 2 }).porPersona, 3800); });
+test('fechas inválidas', () => { const p = paquete('ida-moscu'); assert.equal(problemaFecha(p, '2027-02-31'), 'formato'); assert.equal(problemaFecha(p, '2020-01-01'), 'pronto'); });
+test('reserva: recalcula el total y se consulta con código y correo', async () => {
+  const b = buena(), { codigo } = await (await post('/api/reservas', b)).json(); assert.match(codigo, /^GTR-/);
+  const r = await (await post('/api/mi-viaje', { codigo, correo: 'ana@ejemplo.com' })).json();
+  assert.equal(r.total, cotizar(paquete('ida-moscu'), { fecha: b.fecha, viajeros: 1, extras: ['sim'] }).total);
+  assert.equal((await post('/api/mi-viaje', { codigo, correo: 'otro@ejemplo.com' })).status, 404);
+  assert.equal((await fetch(U + '/api/panel')).status, 401);
+  assert.equal((await post('/api/panel/estado', { codigo, estado: 'confirmada' }, { 'x-clave': 'clave-de-prueba' })).status, 200);
+  assert.equal((await (await fetch(U + '/api/panel', { headers: { 'x-clave': 'clave-de-prueba' } })).json()).reservas[0].estado, 'confirmada'); });
+test('rechaza datos malos', async () => { for (const c of [{ situacion: null }, { acepta: false }, { fecha: '2020-01-01' }, { viajeros: [] }, { extras: ['constructor'] }, { paquete: 'ida-estudiante', extras: ['sim'] }]) assert.equal((await post('/api/reservas', { ...buena(), ...c })).status, 400, JSON.stringify(c)); });
+test('no expone archivos privados y sirve páginas', async () => { for (const r of ['/.env', '/server.mjs', '/data/reservas.json', '/public/..%2f.env', '/public/../server.mjs']) assert.equal((await fetch(U + r)).status, 404, r); for (const r of ['/', '/paquete/ida-moscu/', '/reservar/', '/public/js/app.js']) assert.equal((await fetch(U + r)).status, 200, r); });

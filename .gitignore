@@ -1,0 +1,7 @@
+.env
+data/
+node_modules/
+.DS_Store
+# El repositorio es público: el análisis de competencia se queda en la computadora
+docs/analisis-competitivo.md
+.claude/

@@ -1,0 +1,66 @@
+<!-- Go to Russia | Paquetes de viaje entre Perú y Rusia: ida, vuelta o ida y vuelta, con vuelo, hotel y traslados. Precio con vuelo y reserva en línea. -->
+<section class="portada">
+  <div class="intro">
+    <h1 data-ru="Путешествия между Перу и Россией">Viaja entre Perú y Rusia</h1>
+    <p data-ru="Перелёт, отель и трансферы в одном пакете. В одну сторону или туда и обратно.">Vuelo, hotel y traslados en un solo paquete. De ida, de vuelta o ida y vuelta.</p>
+  </div>
+  <form class="buscador" id="buscador">
+    <fieldset class="tipos"><legend class="oculto" data-ru="Тип поездки">Tipo de viaje</legend>
+      <label><input type="radio" name="tipo" value="ida"><span data-ru="В Россию">Ida</span></label>
+      <label><input type="radio" name="tipo" value="vuelta"><span data-ru="В Перу">Vuelta</span></label>
+      <label><input type="radio" name="tipo" value="idavuelta" checked><span data-ru="Туда и обратно">Ida y vuelta</span></label>
+    </fieldset>
+    <label class="campo"><span data-ru="Вылет из">Sales desde</span><select id="origen"><option value="LIM" data-ru="Лима">Lima</option><option value="MOW" data-ru="Москва">Moscú</option></select></label>
+    <label class="campo"><span data-ru="Дата вылета">Fecha de salida</span><input type="date" id="fecha"></label>
+    <label class="campo corto"><span data-ru="Путешественники">Viajeros</span><select id="viajeros"></select></label>
+    <button class="boton" data-ru="Показать пакеты">Ver paquetes</button>
+  </form>
+  <div class="lana"><canvas id="lana" role="img" aria-label="Ilustración tejida: Machu Picchu y una llama a la izquierda, la catedral de San Basilio a la derecha y un avión entre ambos."></canvas></div>
+</section>
+
+<section class="banda" id="paquetes">
+  <div class="titulo"><h2 id="tituloPaquetes" aria-live="polite">Paquetes de ida y vuelta</h2>
+    <label class="campo orden"><span data-ru="Сортировка">Ordenar</span><select id="orden"><option value="precio" data-ru="Сначала дешевле">Menor precio</option><option value="corto" data-ru="Сначала короче">Más cortos</option><option value="largo" data-ru="Сначала длиннее">Más largos</option></select></label></div>
+  <p id="notaPaquetes" class="suave"></p>
+  <div class="rejilla" id="lista"></div>
+</section>
+
+<section class="banda azul">
+  <h2 data-ru="Какой билет вам нужен">Qué viaje te conviene</h2>
+  <div class="tres">
+    <article><h3 data-ru="В Россию">Ida</h3><p class="ruta" data-ru="Лима → Москва">Lima → Moscú</p><p data-ru="Для тех, кто едет учиться, живёт в России или уже имеет обратный билет.">Para quien va a estudiar, vive en Rusia o ya tiene su boleto de salida.</p><button class="boton claro" data-ir="ida" data-ru="Смотреть">Ver idas</button></article>
+    <article><h3 data-ru="В Перу">Vuelta</h3><p class="ruta" data-ru="Москва → Лима">Moscú → Lima</p><p data-ru="Для перуанцев, которые возвращаются домой, и тех, кто едет в Перу надолго.">Para peruanos que regresan a casa y para quien viaja al Perú con otro boleto de salida.</p><button class="boton claro" data-ir="vuelta" data-ru="Смотреть">Ver vueltas</button></article>
+    <article><h3 data-ru="Туда и обратно">Ida y vuelta</h3><p class="ruta" data-ru="Лима ⇄ Москва">Lima ⇄ Moscú</p><p data-ru="Для отпуска. Можно вылететь из Лимы или из Москвы.">Para vacaciones. Puedes salir desde Lima o desde Moscú.</p><button class="boton claro" data-ir="idavuelta" data-ru="Смотреть">Ver ida y vuelta</button></article>
+  </div>
+</section>
+
+<section class="banda">
+  <h2 data-ru="Как забронировать">Cómo reservas</h2>
+  <ol class="pasos">
+    <li><h3 data-ru="Выбираете пакет">Eliges el paquete</h3><p data-ru="Вы сразу видите полную цену с перелётом.">Ves el total con vuelo desde el inicio.</p></li>
+    <li><h3 data-ru="Отправляете заявку">Envías tu solicitud</h3><p data-ru="Без оплаты. Вы получаете код поездки.">No pagas nada todavía. Recibes un código de viaje.</p></li>
+    <li><h3 data-ru="Мы подтверждаем">Confirmamos vuelo y hotel</h3><p data-ru="Если цена изменится, вы решаете, продолжать или нет.">Si algo cambia de precio, tú decides si sigues.</p></li>
+    <li><h3 data-ru="Вносите 30 % или всю сумму">Pagas el 30 % o el total</h3><p data-ru="Остаток — за 30 дней до вылета.">El saldo se paga 30 días antes de salir.</p></li>
+  </ol>
+</section>
+
+<section class="banda rosa" id="antes">
+  <div class="titulo"><h2 data-ru="Перед поездкой">Antes de viajar</h2><p class="suave" data-ru="Проверено 22 декабря 2026 г. Уточняйте в консульстве.">Revisado el 22 de diciembre de 2026. Confírmalo con el consulado.</p></div>
+  <div class="datos">
+    <article><p class="cifra">90 <span data-ru="дней">días</span></p><h3 data-ru="Без визы">Sin visa de turista</h3><p data-ru="Перуанцы могут находиться в России до 90 дней в течение 180. Россиянам туристическая виза в Перу также не нужна.">Los peruanos pueden estar en Rusia hasta 90 días dentro de un periodo de 180. Los rusos tampoco necesitan visa de turista para el Perú.</p></article>
+    <article><p class="cifra">6 <span data-ru="месяцев">meses</span></p><h3 data-ru="Срок действия паспорта">Pasaporte vigente</h3><p data-ru="Рекомендуемый запас после даты выезда. На границе могут попросить обратный билет, страховку и подтверждение средств.">Es el margen recomendado después de tu salida. En la frontera pueden pedirte boleto de regreso, seguro y prueba de fondos.</p></article>
+    <article><p class="cifra" data-ru="Наличные">Efectivo</p><h3 data-ru="Карты в России">Tu tarjeta no funcionará en Rusia</h3><p data-ru="Visa и Mastercard, выпущенные за пределами России, там не работают. Возьмите наличные для обмена.">Las Visa y Mastercard emitidas fuera de Rusia no sirven allá. Lleva efectivo para cambiar a rublos.</p></article>
+    <article><p class="cifra">1–2 <span data-ru="пересадки">escalas</span></p><h3 data-ru="Прямых рейсов нет">No hay vuelo directo</h3><p data-ru="Авиакомпанию и пересадку мы сообщаем до оплаты. Проверьте, нужна ли транзитная виза.">Te decimos la aerolínea y la escala antes de que pagues. Revisa si el país de la escala te pide visa de tránsito.</p></article>
+  </div>
+  <p data-ru="Для въезда в Россию без визы может потребоваться предварительная регистрация в приложении ruID. Источники расходятся: уточните в консульстве.">Para entrar a Rusia sin visa podría pedirse un registro previo en la aplicación ruID. Las fuentes no coinciden: consúltalo con el consulado antes de comprar.</p>
+</section>
+
+<section class="banda preguntas">
+  <h2 data-ru="Частые вопросы">Preguntas frecuentes</h2>
+  <div>
+    <details><summary data-ru="Можно ли купить билет только в одну сторону?">¿Puedo comprar solo la ida?</summary><p data-ru="Да. Если вы въезжаете без визы, вам могут понадобиться билет на выезд, учебная виза или вид на жительство. Мы спросим об этом при бронировании.">Sí. Si entras sin visa, pueden pedirte un boleto de salida; si vas a estudiar o vives allá, tu visa o residencia. Te lo preguntamos al reservar para que no tengas problemas al embarcar.</p></details>
+    <details><summary data-ru="Что входит в цену?">¿Qué incluye el precio?</summary><p data-ru="Перелёт с багажом, отель с завтраком, трансферы и экскурсии из программы. Полный список есть на странице каждого пакета.">Vuelo con equipaje, hotel con desayuno, traslados y las visitas del programa. La lista completa está en la página de cada paquete.</p></details>
+    <details><summary data-ru="Я путешествую один. Доплачивать нужно?">Viajo solo. ¿Pago más?</summary><p data-ru="Цена указана за человека в двухместном номере. При нечётном числе путешественников добавляется один одноместный номер — он виден в расчёте.">El precio es por persona en habitación doble. Si el número de viajeros es impar, se suma una habitación individual y lo ves en el cálculo.</p></details>
+    <details><summary data-ru="Можно ли отменить поездку?">¿Puedo cancelar?</summary><p data-ru="Да. Возврат зависит от срока до вылета. Правила — в разделе условий.">Sí. Lo que se devuelve depende de cuánto falte para la salida. Las reglas están en Condiciones y privacidad.</p></details>
+  </div>
+</section>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Libro de reclamaciones | Go to Russia</title>
+<meta name="description" content="Registra un reclamo o una queja ante Go to Russia.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Libro de reclamaciones | Go to Russia">
+<meta property="og:description" content="Registra un reclamo o una queja ante Go to Russia.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#c3142d">
+<link rel="icon" href="/gotorussia/public/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/gotorussia/public/css/sitio.css">
+<script type="module" src="/gotorussia/public/js/app.js"></script>
+</head>
+<body data-pagina="reclamaciones" data-base="/gotorussia/" data-api="no" data-id="">
+<a class="saltar" href="#contenido" data-ru="К содержанию">Ir al contenido</a>
+<p class="aviso" id="aviso" hidden data-ru="Тестовая версия: цены ориентировочные, оплата не принимается.">Versión de prueba: precios referenciales y todavía no se cobra nada.</p>
+<header class="cab">
+  <a class="logo" href="/gotorussia/"><svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v2h1v1h2v3H7v1H6v2H3V7H2V6H0V3h2V2h1z"/><path fill="var(--rojo)" d="M4 1h1v3h3v1H5v3H4V5H1V4h3z"/></svg>Go to Russia</a>
+  <nav aria-label="Principal">
+    <a href="/gotorussia/#paquetes" data-ru="Пакеты">Paquetes</a>
+    <a href="/gotorussia/#antes" data-ru="Перед поездкой">Antes de viajar</a>
+    <a href="/gotorussia/mi-viaje/" data-ru="Моя поездка">Mi viaje</a>
+  </nav>
+  <div class="idioma" role="group" aria-label="Idioma / Язык"><button type="button" data-idioma="es" lang="es" aria-label="Español">ES</button><button type="button" data-idioma="ru" lang="ru" aria-label="Русский">RU</button></div>
+</header>
+<main id="contenido">
+<div class="banda angosta">
+  <h1 data-ru="Книга жалоб">Libro de reclamaciones</h1>
+  <p class="nota" id="l-estatico" hidden>Este formulario todavía no está activo: esta versión de prueba no puede recibir reclamos.</p>
+  <p>Un <strong>reclamo</strong> es por el servicio contratado. Una <strong>queja</strong> es por la atención recibida.</p>
+  <form id="reclamo">
+    <fieldset class="opciones"><legend>Tipo</legend>
+      <label><input type="radio" name="clase" value="reclamo" checked><span>Reclamo</span></label>
+      <label><input type="radio" name="clase" value="queja"><span>Queja</span></label></fieldset>
+    <label class="campo"><span>Nombre y apellido</span><input id="l-nombre" name="nombre" required minlength="3" maxlength="100" autocomplete="name"></label>
+    <div class="par"><label class="campo"><span>Correo</span><input id="l-correo" name="correo" type="email" required autocomplete="email"></label>
+    <label class="campo"><span>Teléfono</span><input id="l-telefono" name="telefono" type="tel" required minlength="6" maxlength="30" autocomplete="tel"></label></div>
+    <label class="campo"><span>Domicilio</span><input id="l-domicilio" name="domicilio" required minlength="5" maxlength="200" autocomplete="street-address"></label>
+    <label class="campo"><span>Código de viaje (opcional)</span><input id="l-reserva" name="reserva" maxlength="20"></label>
+    <label class="campo"><span>Qué pasó</span><textarea id="l-detalle" name="detalle" rows="5" required minlength="10" maxlength="3000"></textarea></label>
+    <label class="campo"><span>Qué pides</span><textarea id="l-pedido" name="pedido" rows="3" required minlength="5" maxlength="1000"></textarea></label>
+    <p class="error" id="l-error" role="alert"></p>
+    <button class="boton">Registrar</button>
+  </form>
+  <div id="l-listo" tabindex="-1"></div>
+</div>
+
+</main>
+<footer class="pie">
+  <div>
+    <p class="logo">Go to Russia</p>
+    <p data-ru="Туристические пакеты между Перу и Россией.">Paquetes de viaje entre Perú y Rusia.</p>
+    <p id="empresa"></p>
+  </div>
+  <nav aria-label="Pie">
+    <a href="/gotorussia/#paquetes" data-ru="Пакеты">Paquetes</a>
+    <a href="/gotorussia/mi-viaje/" data-ru="Моя поездка">Mi viaje</a>
+    <a href="/gotorussia/condiciones/" data-ru="Условия и конфиденциальность">Condiciones y privacidad</a>
+    <a href="/gotorussia/reclamaciones/" data-ru="Книга жалоб">Libro de reclamaciones</a>
+  </nav>
+</footer>
+</body>
+</html>
