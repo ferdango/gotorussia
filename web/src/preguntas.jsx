@@ -1,5 +1,6 @@
 import { CONFIG } from './catalogo.js';
 import { hayPagos } from './base.js';
+import { enLinea } from './cuenta.js';
 import { DIAS_MINIMOS_VUELO } from './vuelos.js';
 
 /** Preguntas por tema: [pregunta, respuesta], cada una en [español, ruso]. La portada muestra las marcadas con true. */
@@ -23,7 +24,7 @@ export const PREGUNTAS = [
   [['Viaje', 'Поездка'], [
     [['¿Necesito visa?', 'Нужна ли виза?'], ['Como turista, no: ni los peruanos en Rusia ni los rusos en el Perú, por estadías cortas. Para estudiar o trabajar sí puedes necesitarla. Confírmalo con el consulado antes de comprar.', 'Для короткой туристической поездки — нет, ни перуанцам в России, ни россиянам в Перу. Для учёбы или работы она может понадобиться. Уточните в консульстве до покупки.']],
     [['¿Hay vuelo directo?', 'Есть ли прямой рейс?'], ['No. El viaje tiene una o dos escalas. Te decimos la aerolínea y la ruta antes de que pagues.', 'Нет, будет одна или две пересадки. Авиакомпанию и маршрут мы сообщим до оплаты.']],
-    [['¿Dónde veo mi solicitud?', 'Где посмотреть мою заявку?'], ['En Mi viaje, con tu código y tu correo, desde el mismo navegador donde la hiciste.', 'В разделе «Моя поездка», по коду и почте, в том же браузере, где вы её оформили.']],
+    [['¿Dónde veo mi solicitud?', 'Где посмотреть мою заявку?'], enLinea ? ['En Mi cuenta, desde cualquier equipo, si entras con el mismo correo de la solicitud.', 'В кабинете, с любого устройства, если войти с почтой из заявки.'] : ['En Mi cuenta, desde el mismo navegador donde la hiciste.', 'В кабинете, в том же браузере, где вы её оформили.']],
   ]],
 ];
 export const Lista = ({ L, l }) => l.map(([p, r]) => <details key={p[0]}><summary>{L(...p)}</summary><p>{L(...r)}</p></details>);

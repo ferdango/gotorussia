@@ -8,6 +8,7 @@ export const PAGOS = {
   llavePublica: e.VITE_CULQI_PUBLICA || CONFIG.pagos.llavePublica,
   alReservar: e.VITE_PAGO_AL_RESERVAR === '1' || CONFIG.pagos.alReservar,
 };
+export const CUENTAS = { url: e.VITE_CUENTAS_URL || CONFIG.cuentas.url, llavePublica: e.VITE_CUENTAS_LLAVE || CONFIG.cuentas.llavePublica };
 export const hayPagos = !!(PAGOS.url && PAGOS.llavePublica);
 // Sin WhatsApp ni correo no llegarían los datos de los viajeros, así que tampoco se cobra al reservar.
 export const pagoAlReservar = hayPagos && PAGOS.alReservar && !!(CONFIG.whatsapp || CONFIG.correo || PAGOS.llavePublica === 'simulada');

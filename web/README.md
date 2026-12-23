@@ -24,3 +24,17 @@ Abre http://localhost:4173/gotorussia/. Para crear un link: `/crear-link/`.
 5. Pasa a las llaves reales y pon `demo` en `false`. Con `demo` en `true` el servicio rechaza la llave real.
 
 `alReservar` (web) y `PAGO_AL_RESERVAR` (servicio) activan el pago al reservar. Déjalos apagados hasta tener precios y cupos reales. Los links funcionan sin ellos.
+
+## Mi cuenta
+
+Sin configurar, la cuenta vive solo en el navegador del cliente. Para que entre con su correo desde cualquier equipo:
+
+1. Crea un proyecto de Supabase solo para esta web y ejecuta `cuentas/esquema.sql` en su editor SQL.
+2. En Authentication, pon `{{ .Token }}` en las plantillas «Confirm signup» y «Magic link», para que llegue un código.
+3. Configura un correo de envío propio (SMTP). El de Supabase solo manda 2 correos por hora.
+4. En `src/catalogo.js` completa `cuentas.url` y `cuentas.llavePublica` con la llave publicable (`sb_publishable_...`), nunca la secreta.
+5. Prueba con dos correos distintos: entrar, guardar, salir, volver a entrar y borrar la cuenta.
+
+El equipo cambia el estado de cada viaje en la tabla `viajes`: `guardada`, `revision`, `confirmada`, `pagada` o `cancelada`.
+
+Para probar sin Supabase: `VITE_CUENTAS_URL=simulada VITE_CUENTAS_LLAVE=x npm run construir` (código 123456).

@@ -4,6 +4,7 @@ import { base, pagoAlReservar } from '../base.js';
 import { useIdioma } from '../idioma.jsx';
 import { medir } from '../medicion.jsx';
 import { Campo, Desglose } from '../piezas.jsx';
+import { sincronizar } from '../cuenta.js';
 import { buscarReserva, canal, enlaceEnvio, guardadas, rutaVuelo } from '../reservas.js';
 import { EQUIPAJES } from '../vuelos.js';
 
@@ -40,6 +41,8 @@ export function MiViaje() {
   const { L } = useIdioma(), [codigo, ponerCodigo] = useState(''), [correo, ponerCorreo] = useState(''), [r, poner] = useState(null), [nueva, esNueva] = useState(false), [falta, faltar] = useState(false), res = useRef(null);
   useEffect(() => {
     let c = null; try { c = sessionStorage.getItem('recien'); sessionStorage.removeItem('recien'); } catch {}
+    sincronizar().catch(() => {});   // si hay sesión, la solicitud nueva queda en la cuenta
+    const v = new URLSearchParams(location.hash.slice(1)).get('v'), y = v && guardadas().find(r => r.codigo === v); if (y) { ponerCodigo(y.codigo); ponerCorreo(y.contacto.correo); poner(y); return; }
     const x = c && guardadas().find(r => r.codigo === c); if (!x) return;
     ponerCodigo(x.codigo); ponerCorreo(x.contacto.correo); esNueva(true); poner(x);
     if (x.vuelo) return medir('cotizacion_vuelo_lista', { origen: x.vuelo.de, destino: x.vuelo.a, tipo: x.tipo, mes_salida: x.fecha.slice(0, 7), viajeros: x.vuelo.adultos + x.vuelo.ninos + x.vuelo.bebes });
@@ -53,5 +56,6 @@ export function MiViaje() {
       <Campo texto={L('Correo', 'Эл. почта')}><input type="email" value={correo} onChange={e => ponerCorreo(e.target.value)} required autoComplete="email" /></Campo>
       <button className="boton">{L('Buscar mi viaje', 'Найти')}</button></form>
     <p className="error" role="alert">{falta && L('No hay una solicitud con ese código y ese correo en este navegador.', 'В этом браузере нет заявки с таким кодом и почтой.')}</p>
+    <p><a href={base + 'mi-cuenta/'}>{L('Ver todos mis viajes en Mi cuenta', 'Все поездки в кабинете')}</a></p>
     <div ref={res} tabIndex="-1">{r && <Boleto r={r} nueva={nueva} />}</div></div>;
 }

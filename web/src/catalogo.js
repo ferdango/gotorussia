@@ -15,6 +15,10 @@ export const CONFIG = {
     llavePublica: '',    // PENDIENTE: llave pública de Culqi (pk_test_... o pk_live_...). La secreta NUNCA va aquí
     alReservar: false,   // true = se puede pagar al reservar. Activar solo con precios y cupos reales
   },
+  cuentas: {
+    url: '',             // PENDIENTE: dirección del proyecto de Supabase (carpeta cuentas/). Vacío = la cuenta vive solo en el navegador del cliente
+    llavePublica: '',    // PENDIENTE: llave publicable (sb_publishable_...). La secreta NUNCA va aquí
+  },
   diasMinimos: 30,       // anticipación mínima de la reserva
   maxViajeros: 9,
 };

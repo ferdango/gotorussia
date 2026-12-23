@@ -4,6 +4,7 @@ import { base, pagoAlReservar, parametro } from '../base.js';
 import { useIdioma } from '../idioma.jsx';
 import { Campo, Desglose, Duracion, Viajeros, nViajeros } from '../piezas.jsx';
 import { Acepta, DatosContacto, Opcion, Situacion, revisar } from '../formulario.jsx';
+import { sumarViajeros, useCuenta } from '../cuenta.js';
 import { crearReserva } from '../reservas.js';
 
 export function Reservar() {
@@ -13,6 +14,9 @@ export function Reservar() {
   useEffect(() => { if (paquete(parametro('paquete'))) ponerId(parametro('paquete')); ponerFecha(parametro('fecha') || ''); ponerN(nViajeros(parametro('viajeros'))); }, []);
   const p = paquete(id), extras = marcados.filter(e => extrasDe(p).includes(e)), malaFecha = f || insiste ? t.motivo(p, f) : '';
   const c = cotizar(p, { fecha: malaFecha ? '' : f, viajeros: n, extras });
+  const cuenta = useCuenta(), guardados = cuenta ? [...(cuenta.perfil.nombre ? [cuenta.perfil] : []), ...cuenta.viajeros] : [];
+  /** Pone a la persona en el primer viajero vacío. */
+  const usar = v => { const e = form.current.elements, i = Array.from({ length: n }, (_, k) => k).find(k => !e[`n${k}`].value.trim()); if (i === undefined) return; e[`n${i}`].value = v.nombre; e[`p${i}`].value = v.nacionalidad || ''; };
   const enviar = ev => {
     ev.preventDefault(); ponerError('');
     if (t.motivo(p, f)) { insistir(true); campoFecha.current.focus(); return; }
@@ -22,6 +26,7 @@ export function Reservar() {
     try {
       const r = crearReserva({ paquete: id, fecha: f, viajeros: Array.from({ length: n }, (_, i) => ({ nombre: v(`n${i}`), nacionalidad: v(`p${i}`) })), extras, situacion: d.get('situacion'),
         contacto: { nombre: v('nombre'), correo: v('correo'), telefono: v('telefono') }, comentario: v('comentario'), pago: d.get('pago'), acepta: true, idioma: t.idioma });
+      if (d.get('guardarViajeros')) sumarViajeros(r.viajeros).catch(() => {});
       try { sessionStorage.setItem('recien', r.codigo); } catch {}
       location.href = ahora ? `${base}pagar/#r=${r.codigo}` : `${base}mi-viaje/`;
     } catch { ponerError(L('Tu navegador no pudo guardar la solicitud. Prueba fuera del modo privado; tus datos siguen aquí.', 'Браузер не смог сохранить заявку. Попробуйте вне приватного режима: данные остались на странице.')); }
@@ -40,9 +45,11 @@ export function Reservar() {
       {p.tipo !== 'idavuelta' && <Situacion intro={L('Este paquete no trae vuelo de regreso.', 'В пакете нет обратного билета.')} />}
       <fieldset><legend>{L('Quiénes viajan', 'Путешественники')}</legend>
         <p className="suave">{L('Como figura en el pasaporte. Todavía no te pedimos el número.', 'Как в паспорте. Номер паспорта сейчас не нужен.')}</p>
+        {guardados.length > 0 && <div className="usar"><span>{L('Usar datos de:', 'Подставить:')}</span>{guardados.map((v, i) => <button type="button" key={i} onClick={() => usar(v)}>{v.nombre}</button>)}</div>}
         {Array.from({ length: n }, (_, i) => <div className="par" key={i}>
           <Campo texto={`${L('Viajero', 'Путешественник')} ${i + 1}: ${L('nombre completo', 'полное имя')}`}><input name={`n${i}`} required minLength="3" maxLength="100" /></Campo>
-          <Campo texto={L('Nacionalidad', 'Гражданство')}><input name={`p${i}`} required minLength="2" maxLength="60" /></Campo></div>)}</fieldset>
+          <Campo texto={L('Nacionalidad', 'Гражданство')}><input name={`p${i}`} required minLength="2" maxLength="60" /></Campo></div>)}
+        <label className="acepta"><input type="checkbox" name="guardarViajeros" /><span>{L('Guardar a estos viajeros en mi cuenta', 'Сохранить путешественников в кабинете')}</span></label></fieldset>
       <DatosContacto />
       {pagoAlReservar && <fieldset><legend>{L('Cuándo quieres pagar', 'Когда оплатить')}</legend><div className="opciones">
         <Opcion name="cuando" checked={ahora} onChange={() => pagarAhora(true)}>{L('Ahora, con tarjeta', 'Сейчас, картой')}</Opcion>

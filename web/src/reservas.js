@@ -5,7 +5,7 @@ import { EQUIPAJES, OTRA, destino, salida } from './vuelos.js';
 // La solicitud se guarda en este navegador; el cliente la envía por WhatsApp o correo.
 export const canal = CONFIG.whatsapp ? 'whatsapp' : CONFIG.correo ? 'correo' : '';
 export const guardadas = () => sacarJson('pruebas') || [];
-const escribir = l => localStorage.setItem('pruebas', JSON.stringify(l.slice(-20)));
+const escribir = l => localStorage.setItem('pruebas', JSON.stringify(l.slice(-100)));
 
 /** Le pone código y estado a la solicitud y la guarda. */
 function archivar(d) {
@@ -14,6 +14,7 @@ function archivar(d) {
   escribir([...guardadas(), r]);
   return r;
 }
+export const reemplazar = l => { try { escribir(l); } catch {} };
 export function crearReserva(d) {
   const p = paquete(d.paquete), c = cotizar(p, { fecha: d.fecha, viajeros: d.viajeros.length, extras: d.extras });
   return archivar({ ...d, tipo: p.tipo, hasta: sumarDias(d.fecha, diasDe(p) - 1), ...c });

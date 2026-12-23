@@ -3,6 +3,8 @@ import { CONFIG, cotizar, diasDe, sumarDias } from './catalogo.js';
 import { escena } from './tejido.js';
 import { base } from './base.js';
 import { useIdioma } from './idioma.jsx';
+import { alternarFavorito, useCuenta } from './cuenta.js';
+import { medir } from './medicion.jsx';
 
 export function Escena({ nombre }) {
   const ref = useRef(null);
@@ -15,17 +17,24 @@ export function Duracion({ p }) {
   return <>{dias(diasDe(p))}{p.noches ? ' · ' + noches(p.noches) : ''}</>;
 }
 
+export function Favorito({ p, cuenta, conTexto }) {
+  const { L, T } = useIdioma(), si = !!cuenta?.favoritos.includes(p.id);
+  const pulsar = () => { alternarFavorito(p.id).catch(() => {}); if (!si) medir('guardar_favorito', { paquete: p.id }); };
+  return <button type="button" className={conTexto ? 'favorito texto' : 'favorito'} aria-pressed={si} aria-label={conTexto ? undefined : `${L('Guardar en favoritos', 'В избранное')}: ${T(p.nombre)}`} onClick={pulsar}>
+    <svg viewBox="0 0 11 10" aria-hidden="true"><path d="M1 1h1V0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1z" /></svg>{conTexto && (si ? L('Guardado en favoritos', 'В избранном') : L('Guardar en favoritos', 'В избранное'))}</button>;
+}
+
 export function Fichas({ lista, fecha = '', extra = '' }) {
-  const { L, T, usd, ruta } = useIdioma();
+  const { L, T, usd, ruta } = useIdioma(), cuenta = useCuenta();
   return <div className="rejilla">{lista.map(p => {
     const v = cotizar(p, { fecha, viajeros: 2 }).porPersona;
-    return <a className="ficha" key={p.id} href={`${base}paquete/${p.id}/${extra}`}><Escena nombre={p.escena} /><div>
+    return <div className="caja" key={p.id}><a className="ficha" href={`${base}paquete/${p.id}/${extra}`}><Escena nombre={p.escena} /><div>
       <h3>{T(p.nombre)}</h3>
       <p className="meta">{ruta(p)} · <Duracion p={p} /></p>
       <p>{T(p.corto)}</p>
       <p className="precio"><b>{usd(v)}</b><span>{fecha ? L('por persona', 'за человека') : L('por persona, desde', 'за человека, от')}</span></p>
       <p className="separa">{L(`Separas con ${usd(v * CONFIG.anticipo)} (${CONFIG.anticipo * 100} %) y pagas el resto ${CONFIG.saldoDias} días antes de salir.`, `Бронь — ${usd(v * CONFIG.anticipo)} (${CONFIG.anticipo * 100} %), остаток за ${CONFIG.saldoDias} дней до вылета.`)}</p>
-    </div></a>;
+    </div></a><Favorito p={p} cuenta={cuenta} /></div>;
   })}</div>;
 }
 

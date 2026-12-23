@@ -1,6 +1,8 @@
 // Partes comunes de los formularios de paquetes y de vuelos.
+import { useEffect, useRef } from 'react';
 import { base } from './base.js';
 import { useIdioma } from './idioma.jsx';
+import { useCuenta } from './cuenta.js';
 import { Campo } from './piezas.jsx';
 
 export const Opcion = ({ children, ...r }) => <label><input type="radio" {...r} /><span>{children}</span></label>;
@@ -26,9 +28,11 @@ export function Situacion({ intro }) {
       <Opcion name="situacion" value="nose">{L('Todavía no sé, necesito orientación', 'Пока не знаю, нужна помощь')}</Opcion></div></fieldset>;
 }
 
+/** Completa los campos vacíos con lo guardado en Mi cuenta. */
 export function DatosContacto() {
-  const { L } = useIdioma();
-  return <fieldset><legend>{L('Contacto', 'Контакты')}</legend>
+  const { L } = useIdioma(), c = useCuenta(), caja = useRef(null);
+  useEffect(() => { if (!c) return; const e = caja.current.form.elements, p = c.perfil; for (const [k, v] of Object.entries({ nombre: p.nombre, telefono: p.telefono, correo: c.correo || p.correo, nacionalidad: p.nacionalidad })) if (v && e[k] && !e[k].value) e[k].value = v; }, [!c]);
+  return <fieldset ref={caja}><legend>{L('Contacto', 'Контакты')}</legend>
     <Campo texto={L('Nombre y apellido', 'Имя и фамилия')}><input name="nombre" autoComplete="name" required minLength="3" maxLength="100" /></Campo>
     <div className="par"><Campo texto={L('Correo', 'Эл. почта')}><input type="email" name="correo" autoComplete="email" required maxLength="50" /></Campo>
       <Campo texto={L('Teléfono o WhatsApp', 'Телефон или WhatsApp')}><input type="tel" name="telefono" autoComplete="tel" required minLength="6" maxLength="30" placeholder="+51" /></Campo></div>

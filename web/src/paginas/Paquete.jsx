@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { cotizar, diasDe, fechaMaxima, fechaMinima, paquete, preciosPorMes, sumarDias } from '../catalogo.js';
 import { base, guardar, pagoAlReservar, parametro } from '../base.js';
 import { useIdioma } from '../idioma.jsx';
+import { useCuenta } from '../cuenta.js';
 import { medir } from '../medicion.jsx';
-import { Campo, Desglose, Duracion, Escena, Partes, Viajeros, nViajeros } from '../piezas.jsx';
+import { Campo, Desglose, Duracion, Escena, Favorito, Partes, Viajeros, nViajeros } from '../piezas.jsx';
 
 function Meses({ p, fecha, elegir }) {
   const { L, mes, usd, listo } = useIdioma();
@@ -13,6 +14,7 @@ function Meses({ p, fecha, elegir }) {
 }
 
 export function Paquete({ id }) {
+  const cuenta = useCuenta();
   const p = paquete(id), t = useIdioma(), { L, T, usd, listo, noches, fechaLarga } = t;
   const [f, ponerFecha] = useState(''), [n, ponerN] = useState(2), [insiste, insistir] = useState(false), caja = useRef(null), campo = useRef(null);
   useEffect(() => { ponerFecha(parametro('fecha') || ''); ponerN(nViajeros(parametro('viajeros'))); medir('ver_paquete', { paquete: id, tipo: p.tipo }); }, []);
@@ -37,7 +39,7 @@ export function Paquete({ id }) {
     <section className="cartel"><Escena nombre={p.escena} /><div>
       <h1>{T(p.nombre)}</h1><p>{T(p.corto)}</p><p>{t.tipo(p.tipo)} · {t.ruta(p)} · <Duracion p={p} /></p>
       <p className="precio"><b>{usd(cotizar(p, { viajeros: 2 }).porPersona)}</b><span>{L('por persona, desde', 'за человека, от')}</span></p>
-      <a className="boton claro" href="#cotiza">{L('Calcular mi viaje', 'Рассчитать поездку')}</a></div></section>
+      <div className="acciones"><a className="boton claro" href="#cotiza">{L('Calcular mi viaje', 'Рассчитать поездку')}</a><Favorito p={p} cuenta={cuenta} conTexto /></div></div></section>
     <div className="banda dos"><div>
       <h2>{L('Cuánto cuesta cada mes', 'Цены по месяцам')}</h2>
       <Meses p={p} fecha={buena} elegir={x => { ponerFecha(x.fecha); caja.current.scrollIntoView({ block: 'nearest' }); medir('elegir_mes', { paquete: id, mes_salida: x.mes }); }} />

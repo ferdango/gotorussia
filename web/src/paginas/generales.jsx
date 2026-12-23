@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { CONFIG, PAQUETES } from '../catalogo.js';
 import { base, hayPagos, pagoAlReservar } from '../base.js';
+import { enLinea } from '../cuenta.js';
 import { useIdioma } from '../idioma.jsx';
 import { CambiarPermiso } from '../medicion.jsx';
 import { Campo, Fichas } from '../piezas.jsx';
@@ -124,11 +125,12 @@ export function Condiciones() {
 export function Privacidad() {
   return <Texto titulo="Privacidad y cookies"><Legal />
     <h2>Qué datos usamos</h2><p>Tu nombre, nacionalidad, correo y teléfono, y los nombres de quienes viajan contigo. Los usamos para cotizar y gestionar tu viaje.</p>
+    <h2>Mi cuenta</h2><p>{enLinea ? 'Si creas una cuenta, guardamos en línea tu correo, tus datos de contacto, tus favoritos, los viajeros que agregues y tus solicitudes. Los almacena Supabase, nuestro proveedor, en servidores fuera del Perú. Puedes borrar la cuenta desde Mis datos.' : 'Tus datos, favoritos y viajeros se guardan solo en tu navegador. Puedes borrarlos desde Mi cuenta.'} Si agregas a otras personas, avísales. No guardamos números de pasaporte ni de tarjeta.</p>
     <h2>Con quién los compartimos</h2><p>Solo con las aerolíneas, hoteles y operadores que los necesitan, incluso fuera del Perú. No los vendemos.</p>
     {hayPagos && <p>Si pagas con tarjeta, Culqi recibe los datos de la tarjeta y procesa el pago. A Go to Russia solo le llegan el resultado, el monto y los datos de tu reserva.</p>}
     <h2>Tus derechos</h2><p>Puedes pedir ver, corregir o borrar tus datos, u oponerte a su uso, según la Ley 29733 de Protección de Datos Personales. {CONFIG.correo ? `Escribe a ${CONFIG.correo}.` : 'El correo para hacerlo está pendiente de definir.'} Si no te respondemos, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.</p>
     <h2 id="cookies">Cookies y datos en tu navegador</h2>
-    <p>Este navegador guarda tu idioma, el último paquete que viste y las solicitudes que preparas. Se borran si limpias los datos del sitio.</p>
+    <p>Este navegador guarda tu idioma, el último paquete que viste, lo que guardas en Mi cuenta y las solicitudes que preparas. Se borran si limpias los datos del sitio.</p>
     <p>{CONFIG.analitica ? 'Si nos das permiso, usamos Google Analytics para contar visitas y saber qué paquetes interesan. Google puede guardar esos datos fuera del Perú. No le enviamos tu nombre, correo ni teléfono.' : 'Hoy no usamos cookies de medición ni de publicidad.'}</p>
     <CambiarPermiso />
     <p>Las letras de esta web se cargan desde Google Fonts, que recibe tu dirección IP al hacerlo.</p></Texto>;

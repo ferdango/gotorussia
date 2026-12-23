@@ -131,3 +131,16 @@ table{width:100%;border-collapse:collapse;margin:0 0 18px}th,td{text-align:left;
 .ciudades{list-style:none;margin:0;padding:0}.ciudades button{font:inherit;text-align:left;background:none;border:0;padding:8px 0;color:var(--azul);text-decoration:underline;cursor:pointer}
 fieldset:focus{outline:0}
 @media(max-width:620px){.cab nav{gap:8px}.modo{padding-left:0}.modo button{flex:1;padding:0 8px}}
+.caja{position:relative;display:flex}.caja .ficha{flex:1}
+.favorito{display:inline-flex;align-items:center;gap:10px;font:700 16px "Golos Text",sans-serif;cursor:pointer;border:0;color:var(--tinta)}
+.favorito svg{width:22px;height:20px;fill:#fff;stroke:var(--tinta);stroke-width:1;overflow:visible}.favorito[aria-pressed=true] svg{fill:var(--rojo)}
+.caja .favorito{position:absolute;top:10px;right:10px;width:46px;height:46px;justify-content:center;background:#fff;border-radius:7px}
+.favorito.texto{background:none;color:#fff;min-height:48px;padding:0 8px;text-decoration:underline;text-underline-offset:4px}.favorito.texto svg{stroke:#fff;fill:none}.favorito.texto[aria-pressed=true] svg{fill:var(--sol);stroke:var(--sol)}.cartel :focus-visible{outline-color:var(--sol)}
+.cuenta{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px 48px;margin-top:26px;align-items:start}
+.cuenta nav{display:grid;gap:4px}.cuenta nav a{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;border-radius:7px;color:var(--tinta);text-decoration:none;font-weight:500}
+.cuenta nav a:hover{background:#f6f3f8}.cuenta nav [aria-current]{background:var(--tinta)!important;color:#fff}
+.viajes{list-style:none;margin:0 0 26px;padding:0}.viajes li{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;padding:16px 0;border-bottom:1.5px solid var(--linea)}.viajes li>div{flex:1 1 260px}.viajes p{margin:0}
+.estado{background:var(--rosa);border-radius:5px;padding:4px 10px;font-size:15px;font-weight:500}
+.usar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}.usar button{font:500 15px "Golos Text",sans-serif;min-height:44px;padding:0 14px;background:#eef1fd;color:var(--tinta);border:1.5px solid var(--azul);border-radius:7px;cursor:pointer}
+.acciones{align-items:center}.entrar{padding:0;margin:0}
+@media(max-width:800px){.cuenta{grid-template-columns:minmax(0,1fr)}.cuenta nav{grid-template-columns:1fr 1fr}.cuenta nav a{background:#f6f3f8}}
