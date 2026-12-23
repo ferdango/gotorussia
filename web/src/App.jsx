@@ -10,11 +10,12 @@ import { Pagar } from './paginas/Pagar.jsx';
 import { CrearLink } from './paginas/CrearLink.jsx';
 import { Reclamaciones } from './paginas/Reclamaciones.jsx';
 import { Cancelaciones, ComoComprar, Condiciones, Contacto, Nosotros, Paquetes, Preguntas, Privacidad } from './paginas/generales.jsx';
+import { Vuelos } from './paginas/Vuelos.jsx';
 import { EstudiarRusia, NoExiste, RusiaDesdeLima, ViajesPeru } from './paginas/textos.jsx';
 
 const PAGINAS = {
   '': Inicio, reservar: Reservar, 'mi-viaje': MiViaje, pagar: Pagar, 'crear-link': CrearLink, condiciones: Condiciones, reclamaciones: Reclamaciones,
-  paquetes: Paquetes, preguntas: Preguntas, 'como-comprar': ComoComprar, cancelaciones: Cancelaciones, nosotros: Nosotros, contacto: Contacto, privacidad: Privacidad,
+  paquetes: Paquetes, vuelos: Vuelos, preguntas: Preguntas, 'como-comprar': ComoComprar, cancelaciones: Cancelaciones, nosotros: Nosotros, contacto: Contacto, privacidad: Privacidad,
   'viajar-a-rusia-desde-lima': RusiaDesdeLima, 'estudiar-en-rusia': EstudiarRusia, 'tury-v-peru': ViajesPeru,
 };
 
@@ -24,18 +25,18 @@ function Cabecera() {
     {CONFIG.demo && <p className="aviso">{L('Versión de prueba: precios referenciales y todavía no se cobra nada.', 'Тестовая версия: цены ориентировочные, оплата не принимается.')}</p>}
     <header className="cab">
       <a className="logo" href={base}><svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v2h1v1h2v3H7v1H6v2H3V7H2V6H0V3h2V2h1z" /><path fill="var(--rojo)" d="M4 1h1v3h3v1H5v3H4V5H1V4h3z" /></svg>Go to Russia</a>
-      <nav aria-label="Principal"><a href={base + 'paquetes/'}>{L('Paquetes', 'Пакеты')}</a><a href={base + 'preguntas/'}>{L('Ayuda', 'Помощь')}</a><a href={base + 'contacto/'}>{L('Contacto', 'Контакты')}</a><a href={base + 'mi-viaje/'}>{L('Mi viaje', 'Моя поездка')}</a></nav>
+      <nav aria-label="Principal"><a href={base + 'paquetes/'}>{L('Paquetes', 'Пакеты')}</a><a href={base + 'vuelos/'}>{L('Vuelos', 'Билеты')}</a><a href={base + 'preguntas/'}>{L('Ayuda', 'Помощь')}</a><a href={base + 'contacto/'}>{L('Contacto', 'Контакты')}</a><a href={base + 'mi-viaje/'}>{L('Mi viaje', 'Заявка')}</a></nav>
       <div className="idioma" role="group" aria-label="Idioma / Язык">{[['es', 'Español'], ['ru', 'Русский']].map(([i, n]) => <button key={i} lang={i} aria-label={n} aria-pressed={idioma === i} onClick={() => elegir(i)}>{i.toUpperCase()}</button>)}</div>
     </header></>;
 }
 function Pie() {
   const { L } = useIdioma();
   const grupos = [
-    [L('Viajes', 'Поездки'), [['paquetes/', L('Todos los paquetes', 'Все пакеты')], ['viajar-a-rusia-desde-lima/', L('Viajar a Rusia desde Lima', 'Из Лимы в Россию')], ['estudiar-en-rusia/', L('Estudiar en Rusia', 'Учёба в России')], ['tury-v-peru/', L('Viajes al Perú desde Moscú', 'Туры в Перу из Москвы')]]],
+    [L('Viajes', 'Поездки'), [['paquetes/', L('Todos los paquetes', 'Все пакеты')], ['vuelos/', L('Solo vuelos a Rusia', 'Авиабилеты в Россию')], ['viajar-a-rusia-desde-lima/', L('Viajar a Rusia desde Lima', 'Из Лимы в Россию')], ['estudiar-en-rusia/', L('Estudiar en Rusia', 'Учёба в России')], ['tury-v-peru/', L('Viajes al Perú desde Moscú', 'Туры в Перу из Москвы')]]],
     [L('Ayuda', 'Помощь'), [['como-comprar/', L('Cómo comprar y pagar', 'Как купить и оплатить')], ['cancelaciones/', L('Cambios y devoluciones', 'Изменения и возврат')], ['preguntas/', L('Preguntas frecuentes', 'Частые вопросы')], ['#antes', L('Antes de viajar', 'Перед поездкой')], ['mi-viaje/', L('Mi viaje', 'Моя поездка')]]],
     [L('Empresa', 'Компания'), [['nosotros/', L('Quiénes somos', 'О нас')], ['contacto/', L('Contacto', 'Контакты')], ['condiciones/', L('Términos y condiciones', 'Условия')], ['privacidad/', L('Privacidad y cookies', 'Конфиденциальность')], ['reclamaciones/', L('Libro de reclamaciones', 'Книга жалоб')]]],
   ];
-  return <footer className="pie"><div><p className="logo">Go to Russia</p><p>{L('Paquetes de viaje entre Perú y Rusia.', 'Туристические пакеты между Перу и Россией.')}</p>
+  return <footer className="pie"><div><p className="logo">Go to Russia</p><p>{L('Paquetes y vuelos entre Perú y Rusia.', 'Туры и авиабилеты между Перу и Россией.')}</p>
     <p>{[CONFIG.razonSocial, CONFIG.ruc && 'RUC ' + CONFIG.ruc, CONFIG.direccion, CONFIG.correo, CONFIG.whatsapp && 'WhatsApp +' + CONFIG.whatsapp].filter(Boolean).join(' · ')}</p></div>
     <nav aria-label="Pie">{grupos.map(([t, l]) => <div key={t}><h2>{t}</h2>{l.map(([u, n]) => <a key={u} href={base + u}>{n}</a>)}</div>)}</nav></footer>;
 }

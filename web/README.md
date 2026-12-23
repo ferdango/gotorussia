@@ -5,6 +5,7 @@ Web en React con Vite. Cada página sale como HTML completo y funciona en GitHub
 - `npm install` y `npm run construir`: genera la web en `dist/`.
 - `npm test`: prueba el servicio de cobro.
 - Textos en `src/paginas/`. Paquetes, precios y ajustes en `src/catalogo.js`.
+- Ciudades de solo vuelo en `src/vuelos.js`. No hay tarifas en línea: el cliente pide una cotización.
 
 ## Probar pagos sin dinero
 

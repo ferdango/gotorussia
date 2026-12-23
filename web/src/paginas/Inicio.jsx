@@ -5,6 +5,8 @@ import { base, borrar, parametro, sacarJson } from '../base.js';
 import { useIdioma } from '../idioma.jsx';
 import { medir } from '../medicion.jsx';
 import { Campo, Fichas, Viajeros, nViajeros } from '../piezas.jsx';
+import { CiudadPeru, CiudadRusa } from './Vuelos.jsx';
+import { vueloMinimo } from '../vuelos.js';
 import { InicioTextos } from './InicioTextos.jsx';
 
 function Portada({ tipo }) {
@@ -23,9 +25,20 @@ function Seguir() {
     <button className="quitar" onClick={() => { borrar('ultimo'); poner(null); }}>{L('Quitar', 'Убрать')}</button></div>;
 }
 
+function BuscarVuelo() {
+  const { L, listo } = useIdioma(), [tipo, ponerTipo] = useState('idavuelta');
+  return <form className="buscador" action={base + 'vuelos/'}>
+    <fieldset className="tipos"><legend className="oculto">{L('Tipo de vuelo', 'Тип перелёта')}</legend>
+      {[['idavuelta', L('Ida y vuelta', 'Туда и обратно')], ['ida', L('Solo ida', 'В одну сторону')]].map(([k, t]) => <label key={k}><input type="radio" name="tipo" value={k} checked={tipo === k} onChange={() => ponerTipo(k)} /><span>{t}</span></label>)}</fieldset>
+    <Campo texto={L('Sales desde', 'Вылет из')}><CiudadPeru name="desde" /></Campo>
+    <Campo texto={L('Vuelas a', 'Куда')}><CiudadRusa name="destino" /></Campo>
+    <Campo texto={L('Fecha de ida', 'Дата вылета')}><input type="date" name="ida" min={listo ? vueloMinimo() : undefined} max={listo ? fechaMaxima() : undefined} /></Campo>
+    <button className="boton">{L('Cotizar vuelo', 'Узнать цену')}</button></form>;
+}
+
 export function Inicio() {
   const { L, listo, fechaLarga, motivo, tipo: nombreTipo } = useIdioma();
-  const [tipo, ponerTipo] = useState('idavuelta'), [desde, ponerDesde] = useState('LIM'), [f, ponerFecha] = useState(''), [n, ponerN] = useState(2), [orden, ponerOrden] = useState('precio');
+  const [tipo, ponerTipo] = useState('idavuelta'), [desde, ponerDesde] = useState('LIM'), [f, ponerFecha] = useState(''), [n, ponerN] = useState(2), [orden, ponerOrden] = useState('precio'), [solo, ponerSolo] = useState(false);
   useEffect(() => { const t = parametro('tipo'); if (TIPOS[t]) ponerTipo(t); if (parametro('origen') === 'MOW') ponerDesde('MOW'); }, []);
   const origen = tipo === 'ida' ? 'LIM' : tipo === 'vuelta' ? 'MOW' : desde;
   const todos = PAQUETES.filter(p => p.tipo === tipo && p.origen === origen);
@@ -42,15 +55,16 @@ export function Inicio() {
   return <>
     <section className="portada">
       <div className="intro"><h1>{L('Viaja entre Perú y Rusia', 'Путешествия между Перу и Россией')}</h1>
-        <p>{L('Vuelo, hotel y traslados en un solo paquete. De ida, de vuelta o ida y vuelta.', 'Перелёт, отель и трансферы в одном пакете. В одну сторону или туда и обратно.')}</p></div>
-      <form className="buscador" onSubmit={buscar}>
+        <p>{L('Paquetes con vuelo, hotel y traslados, o solo el vuelo del Perú a cualquier ciudad de Rusia.', 'Пакеты с перелётом, отелем и трансферами или только авиабилет из Перу в любой город России.')}</p></div>
+      <div className="modo" role="group" aria-label={L('Qué buscas', 'Что вы ищете')}>{[[false, L('Paquetes con hotel', 'Пакеты с отелем')], [true, L('Solo vuelo', 'Только перелёт')]].map(([k, t]) => <button key={t} aria-pressed={solo === k} onClick={() => ponerSolo(k)}>{t}</button>)}</div>
+      {solo ? <BuscarVuelo /> : <form className="buscador" onSubmit={buscar}>
         <fieldset className="tipos"><legend className="oculto">{L('Tipo de viaje', 'Тип поездки')}</legend>
           {Object.keys(TIPOS).map(t => <label key={t}><input type="radio" name="tipo" checked={tipo === t} onChange={() => ponerTipo(t)} /><span>{nombreTipo(t)}</span></label>)}</fieldset>
         <Campo texto={L('Sales desde', 'Вылет из')}><select value={origen} disabled={tipo !== 'idavuelta'} onChange={e => ponerDesde(e.target.value)}><option value="LIM">{L('Lima', 'Лима')}</option><option value="MOW">{L('Moscú', 'Москва')}</option></select></Campo>
         <Campo texto={L('Fecha de salida', 'Дата вылета')}><input type="date" value={f} min={listo ? fechaMinima() : undefined} max={listo ? fechaMaxima() : undefined} onChange={e => ponerFecha(e.target.value)} /></Campo>
         <Campo texto={L('Viajeros', 'Путешественники')} className="corto"><Viajeros valor={n} alCambiar={ponerN} /></Campo>
         <button className="boton">{L('Ver paquetes', 'Показать пакеты')}</button>
-      </form>
+      </form>}
       <Portada tipo={tipo} />
     </section>
     <section className="banda" id="paquetes">

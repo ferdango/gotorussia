@@ -122,3 +122,12 @@ table{width:100%;border-collapse:collapse;margin:0 0 18px}th,td{text-align:left;
 .texto ul{padding-left:22px}.texto li{margin-bottom:6px}.texto section>h2{margin-bottom:6px}
 .pie nav{grid-template-columns:repeat(3,auto);gap:24px 48px}.pie nav h2{font:700 16px "Golos Text",sans-serif;margin:0 0 6px;color:var(--sol)}.pie nav a{display:block;padding:7px 0}
 @media(max-width:800px){.pie nav{grid-template-columns:1fr 1fr}}@media(max-width:460px){.pie nav{grid-template-columns:1fr}}
+.modo{display:flex;gap:4px;margin:0 var(--gut);padding-left:10px}
+.modo button{font:700 16px "Golos Text",sans-serif;min-height:46px;padding:0 18px;border:0;border-radius:9px 9px 0 0;background:var(--rojo2);color:#fff;cursor:pointer}
+.modo [aria-pressed=true]{background:#fff;color:var(--tinta)}.modo :focus-visible{outline-color:var(--sol)}
+.sueltos{width:max-content;max-width:100%;margin-bottom:14px}.aire0{margin-bottom:28px}.aire1{margin-top:12px}
+.tercio{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.lista{padding-left:20px;margin:0 0 14px}.lista li{margin-bottom:6px}
+.ciudades{list-style:none;margin:0;padding:0}.ciudades button{font:inherit;text-align:left;background:none;border:0;padding:8px 0;color:var(--azul);text-decoration:underline;cursor:pointer}
+fieldset:focus{outline:0}
+@media(max-width:620px){.cab nav{gap:8px}.modo{padding-left:0}.modo button{flex:1;padding:0 8px}}

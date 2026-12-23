@@ -43,6 +43,8 @@ export function ComoComprar() {
         : <p className="nota">{L('El pago en línea todavía no está activo.', 'Онлайн-оплата пока недоступна.')}</p>}
       <p>{L('Los precios están en dólares de EE. UU. Tu banco puede sumar su propia comisión o tipo de cambio.', 'Цены указаны в долларах США. Ваш банк может применить свою комиссию или курс.')}</p>
       <p>{L('Las tarjetas emitidas en Rusia no funcionan fuera de ese país. Si pagas desde Rusia, escríbenos antes de reservar.', 'Карты, выпущенные в России, за рубежом не работают. Если вы платите из России, напишите нам до бронирования.')}</p>
+      <h2>{L('Si compras solo el vuelo', 'Если вы покупаете только перелёт')}</h2>
+      <p>{L('Te enviamos opciones con precio y fecha de vencimiento. Cuando eliges una, pagas el total y emitimos el boleto. El pago en dos partes es solo para paquetes.', 'Мы присылаем варианты с ценой и сроком действия. После выбора вы оплачиваете всю сумму, и мы оформляем билет. Оплата в два этапа доступна только для пакетов.')}</p>
       <h2>{L('Paga con seguridad', 'Платите безопасно')}</h2>
       <p>{L('Nunca te pediremos el número de tu tarjeta ni su código por WhatsApp o correo. Si alguien lo hace en nuestro nombre, no respondas.', 'Мы никогда не просим номер карты или код в WhatsApp или по почте. Если кто-то делает это от нашего имени, не отвечайте.')}</p>
       <p><a href={base + 'cancelaciones/'}>{L('Ver cambios y devoluciones', 'Изменения и возврат')}</a></p></div></div></>;
@@ -54,9 +56,11 @@ export function Cancelaciones() {
     [L('Entre 29 y 15 días', 'От 29 до 15 дней'), L('40 % de hotel y servicios', '40 % стоимости отеля и услуг')], [L('14 días o menos', 'За 14 дней и менее'), L('Solo lo que devuelvan los proveedores', 'Только то, что вернут поставщики')]];
   return <Texto titulo={L('Cambios y devoluciones', 'Изменения и возврат')}>
     <p className="nota">{L('Texto propuesto. Debe revisarlo un abogado antes del lanzamiento.', 'Проект текста. До запуска его должен проверить юрист.')}</p>
-    <h2>{L('Si cancelas tú', 'Если отменяете вы')}</h2>
+    <h2>{L('Si cancelas un paquete', 'Если вы отменяете пакет')}</h2>
     <table className="reglas"><thead><tr><th>{L('Cuándo cancelas', 'Когда вы отменяете')}</th><th>{L('Qué se devuelve', 'Что возвращается')}</th></tr></thead><tbody>{reglas.map(([a, b]) => <tr key={a}><td>{a}</td><td>{b}</td></tr>)}</tbody></table>
     <p>{L('El boleto aéreo sigue las reglas de su tarifa. Te las decimos antes de pagar.', 'Для авиабилета действуют правила тарифа. Мы сообщим их до оплаты.')}</p>
+    <h2>{L('Si compraste solo el vuelo', 'Если вы купили только перелёт')}</h2>
+    <p>{L('La tabla no se aplica. Los cambios y devoluciones dependen de la aerolínea y de tu tarifa: algunas no devuelven nada. Te lo decimos junto con el precio.', 'Таблица не применяется. Обмен и возврат зависят от авиакомпании и тарифа: некоторые билеты невозвратные. Мы сообщим об этом вместе с ценой.')}</p>
     <h2>{L('Si cancelamos nosotros', 'Если отменяем мы')}</h2>
     <p>{L('Tú eliges: te devolvemos todo lo pagado o te proponemos otra fecha.', 'Выбираете вы: возврат всей суммы или другая дата.')}</p>
     <h2>{L('Si quieres cambiar algo', 'Если нужно что-то изменить')}</h2>
@@ -70,9 +74,10 @@ export function Nosotros() {
   return <Texto titulo={L('Quiénes somos', 'О нас')}>
     <p>{L('Go to Russia es una agencia de viajes dedicada a una sola ruta: Perú y Rusia, en los dos sentidos.', 'Go to Russia — турагентство, которое занимается одним направлением: Перу и Россия, в обе стороны.')}</p>
     <h2>{L('Qué vendemos', 'Что мы продаём')}</h2>
-    <p>{L('Solo paquetes con vuelo. De ida, para quien va a estudiar o vive en Rusia. De vuelta, para quien regresa al Perú. Y de ida y vuelta, para vacaciones.', 'Только пакеты с перелётом. В Россию — для тех, кто едет учиться или живёт там. В Перу — для тех, кто возвращается домой. Туда и обратно — для отпуска.')}</p>
+    <p>{L('Paquetes con vuelo y hotel: de ida, para quien va a estudiar o vive en Rusia; de vuelta, para quien regresa al Perú; y de ida y vuelta, para vacaciones.', 'Пакеты с перелётом и отелем: в Россию — для тех, кто едет учиться или живёт там; в Перу — для тех, кто возвращается домой; туда и обратно — для отпуска.')}</p>
+    <p>{L('También vendemos solo el vuelo, del Perú a cualquier ciudad de Rusia con aeropuerto abierto.', 'Также продаём отдельно авиабилеты из Перу в любой российский город с работающим аэропортом.')}</p>
     <h2>{L('Cómo trabajamos', 'Как мы работаем')}</h2>
-    <ul><li>{L('El precio que ves incluye el vuelo.', 'Цена на сайте включает перелёт.')}</li><li>{L('Te decimos la aerolínea y el hotel antes de confirmar el viaje.', 'Мы сообщаем авиакомпанию и отель до подтверждения поездки.')}</li><li>{L('Te atendemos en español y en ruso.', 'Мы говорим по-испански и по-русски.')}</li></ul>
+    <ul><li>{L('El precio de cada paquete incluye el vuelo.', 'Цена каждого пакета включает перелёт.')}</li><li>{L('Te decimos la aerolínea y el hotel antes de confirmar el viaje.', 'Мы сообщаем авиакомпанию и отель до подтверждения поездки.')}</li><li>{L('Te atendemos en español y en ruso.', 'Мы говорим по-испански и по-русски.')}</li></ul>
     <h2>{L('Datos de la empresa', 'Данные компании')}</h2>
     {datos.map(([a, b]) => <div className="linea" key={a}><span>{a}</span><span>{b || L('Por publicar', 'Будет указано')}</span></div>)}
     <h2>{L('Protección de menores', 'Защита детей')}</h2>
@@ -107,6 +112,8 @@ export function Condiciones() {
     {pagoAlReservar && <p>Si el viajero paga al reservar y Go to Russia no puede confirmar el viaje en las condiciones mostradas, puede aceptar la alternativa que se le proponga o recibir de vuelta todo lo pagado.</p>}
     <h2>Precio y saldo</h2>
     <p>Los precios están en dólares de EE. UU., por persona y en habitación doble. El saldo se paga hasta {dia} días antes de la salida. Lo que incluye cada paquete está en su página.</p>
+    <h2>Compra de solo vuelo</h2>
+    <p>La web no muestra precios de vuelos: Go to Russia los cotiza por escrito, con su fecha de vencimiento. El boleto se emite después de pagar el total. El transporte lo realiza la aerolínea, con sus condiciones y las reglas de la tarifa elegida.</p>
     <h2>Cambios y cancelaciones</h2><p>Se aplican las reglas de <a href={base + 'cancelaciones/'}>Cambios y devoluciones</a>.</p>
     <h2>Documentos de viaje</h2>
     <p>Cada viajero es responsable de tener pasaporte, visas y seguros. Go to Russia orienta, pero la autoridad migratoria de cada país decide el ingreso. En los paquetes de solo ida o solo vuelta el viajero debe poder demostrar su permiso de estadía o un boleto de salida.</p>

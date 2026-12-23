@@ -10,7 +10,7 @@ import { Linea } from '../piezas.jsx';
 function leer() {
   const h = new URLSearchParams(location.hash.slice(1)), c = h.get('c');
   if (c) { const d = leerLink(c); return d && { ...d, vencido: d.vence * 1000 < Date.now(), pedido: { link: c } }; }
-  const r = guardadas().find(x => x.codigo === h.get('r')); if (!r) return null;
+  const r = guardadas().find(x => x.codigo === h.get('r') && !x.vuelo); if (!r) return null;
   return { codigo: r.codigo, reserva: r, correo: r.contacto.correo, nombre: r.contacto.nombre, monto: r.pago === 'total' ? r.total : r.anticipo, pagado: r.cobro,
     pedido: { reserva: { codigo: r.codigo, paquete: r.paquete, fecha: r.fecha, viajeros: r.viajeros.length, extras: r.extras, pago: r.pago, nombre: r.contacto.nombre, correo: r.contacto.correo, telefono: r.contacto.telefono } } };
 }
