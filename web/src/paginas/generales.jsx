@@ -1,0 +1,128 @@
+// Páginas generales de la tienda. Los textos legales van solo en español hasta que los revise un abogado.
+import { useState } from 'react';
+import { CONFIG, PAQUETES } from '../catalogo.js';
+import { base, hayPagos, pagoAlReservar } from '../base.js';
+import { useIdioma } from '../idioma.jsx';
+import { CambiarPermiso } from '../medicion.jsx';
+import { Campo, Fichas } from '../piezas.jsx';
+import { Lista, PREGUNTAS } from '../preguntas.jsx';
+
+const pct = CONFIG.anticipo * 100, dia = CONFIG.saldoDias;
+const Texto = ({ titulo, children }) => <div className="banda angosta texto"><h1>{titulo}</h1>{children}</div>;
+const Legal = () => <p className="nota">Texto propuesto. Debe revisarlo un abogado antes del lanzamiento. <span lang="ru">Юридический текст доступен на испанском языке.</span></p>;
+
+export function Paquetes() {
+  const { L } = useIdioma(), de = (t, o) => PAQUETES.filter(p => p.tipo === t && p.origen === o);
+  const grupos = [['lima', L('Ida y vuelta desde Lima', 'Туда и обратно из Лимы'), de('idavuelta', 'LIM')], ['moscu', L('Ida y vuelta desde Moscú', 'Туда и обратно из Москвы'), de('idavuelta', 'MOW')],
+    ['ida', L('Solo ida: Lima a Rusia', 'В одну сторону: из Лимы в Россию'), de('ida', 'LIM')], ['vuelta', L('Solo vuelta: Moscú al Perú', 'В одну сторону: из Москвы в Перу'), de('vuelta', 'MOW')]];
+  return <div className="banda"><h1>{L('Todos los paquetes', 'Все пакеты')}</h1>
+    <p>{L('Precio por persona en habitación doble, con vuelo.', 'Цена за человека в двухместном номере, с перелётом.')}</p>
+    <nav className="saltos" aria-label={L('Tipos de viaje', 'Типы поездок')}>{grupos.map(([id, t]) => <a key={id} href={'#' + id}>{t}</a>)}</nav>
+    {grupos.map(([id, t, l]) => <section key={id} id={id} className="grupo"><h2>{t}</h2><Fichas lista={l} /></section>)}</div>;
+}
+
+export function Preguntas() {
+  const { L } = useIdioma();
+  return <Texto titulo={L('Preguntas frecuentes', 'Частые вопросы')}>
+    {PREGUNTAS.map(([t, l]) => <section key={t[0]}><h2>{L(...t)}</h2><Lista L={L} l={l} /></section>)}
+    <p className="aire"><a className="boton" href={base + 'contacto/'}>{L('Hacer otra pregunta', 'Задать другой вопрос')}</a></p></Texto>;
+}
+
+export function ComoComprar() {
+  const { L } = useIdioma();
+  const pasos = [
+    [L('Elige y calcula', 'Выберите и рассчитайте'), L('En cada paquete pones la fecha y los viajeros, y ves el total con vuelo.', 'На странице пакета укажите дату и число путешественников — вы увидите полную цену с перелётом.')],
+    [L('Prepara tu solicitud', 'Подготовьте заявку'), L('Nos das los nombres y un contacto. Recibes un código de viaje.', 'Укажите имена и контакты. Вы получите код поездки.')],
+    [L('Confirmamos', 'Мы подтверждаем'), L('Te decimos la aerolínea, los hoteles y el precio final.', 'Сообщаем авиакомпанию, отели и окончательную цену.')],
+    [L('Paga', 'Оплатите'), L(`El ${pct} % primero y el saldo ${dia} días antes de salir, o todo de una vez.`, `Сначала ${pct} %, остаток за ${dia} дней до вылета, или всю сумму сразу.`)],
+  ];
+  return <><div className="banda"><h1>{L('Cómo comprar y pagar', 'Как купить и оплатить')}</h1><ol className="pasos aire">{pasos.map(([t, d]) => <li key={t}><h2 className="menor">{t}</h2><p>{d}</p></li>)}</ol></div>
+    <div className="banda rosa"><div className="angosta texto">
+      <h2>{L('Formas de pago', 'Способы оплаты')}</h2>
+      {hayPagos ? <ul><li>{L('Con link: te lo enviamos cuando confirmamos el viaje y pagas con tarjeta.', 'По ссылке: мы пришлём её после подтверждения, оплата картой.')}</li>{pagoAlReservar && <li>{L('En la web: pagas con tarjeta al terminar tu reserva. Si no podemos confirmar el viaje, te devolvemos todo.', 'На сайте: оплата картой сразу после оформления. Если мы не сможем подтвердить поездку, вернём всю сумму.')}</li>}</ul>
+        : <p className="nota">{L('El pago en línea todavía no está activo.', 'Онлайн-оплата пока недоступна.')}</p>}
+      <p>{L('Los precios están en dólares de EE. UU. Tu banco puede sumar su propia comisión o tipo de cambio.', 'Цены указаны в долларах США. Ваш банк может применить свою комиссию или курс.')}</p>
+      <p>{L('Las tarjetas emitidas en Rusia no funcionan fuera de ese país. Si pagas desde Rusia, escríbenos antes de reservar.', 'Карты, выпущенные в России, за рубежом не работают. Если вы платите из России, напишите нам до бронирования.')}</p>
+      <h2>{L('Paga con seguridad', 'Платите безопасно')}</h2>
+      <p>{L('Nunca te pediremos el número de tu tarjeta ni su código por WhatsApp o correo. Si alguien lo hace en nuestro nombre, no respondas.', 'Мы никогда не просим номер карты или код в WhatsApp или по почте. Если кто-то делает это от нашего имени, не отвечайте.')}</p>
+      <p><a href={base + 'cancelaciones/'}>{L('Ver cambios y devoluciones', 'Изменения и возврат')}</a></p></div></div></>;
+}
+
+export function Cancelaciones() {
+  const { L } = useIdioma();
+  const reglas = [[L('60 días o más antes', 'За 60 дней и более'), L('Todo, menos lo que cobre la aerolínea', 'Всё, кроме удержаний авиакомпании')], [L('Entre 59 y 30 días', 'От 59 до 30 дней'), L('70 % de hotel y servicios', '70 % стоимости отеля и услуг')],
+    [L('Entre 29 y 15 días', 'От 29 до 15 дней'), L('40 % de hotel y servicios', '40 % стоимости отеля и услуг')], [L('14 días o menos', 'За 14 дней и менее'), L('Solo lo que devuelvan los proveedores', 'Только то, что вернут поставщики')]];
+  return <Texto titulo={L('Cambios y devoluciones', 'Изменения и возврат')}>
+    <p className="nota">{L('Texto propuesto. Debe revisarlo un abogado antes del lanzamiento.', 'Проект текста. До запуска его должен проверить юрист.')}</p>
+    <h2>{L('Si cancelas tú', 'Если отменяете вы')}</h2>
+    <table className="reglas"><thead><tr><th>{L('Cuándo cancelas', 'Когда вы отменяете')}</th><th>{L('Qué se devuelve', 'Что возвращается')}</th></tr></thead><tbody>{reglas.map(([a, b]) => <tr key={a}><td>{a}</td><td>{b}</td></tr>)}</tbody></table>
+    <p>{L('El boleto aéreo sigue las reglas de su tarifa. Te las decimos antes de pagar.', 'Для авиабилета действуют правила тарифа. Мы сообщим их до оплаты.')}</p>
+    <h2>{L('Si cancelamos nosotros', 'Если отменяем мы')}</h2>
+    <p>{L('Tú eliges: te devolvemos todo lo pagado o te proponemos otra fecha.', 'Выбираете вы: возврат всей суммы или другая дата.')}</p>
+    <h2>{L('Si quieres cambiar algo', 'Если нужно что-то изменить')}</h2>
+    <p>{L('Escríbenos con tu código de viaje. Te diremos si el cambio es posible y cuánto cuesta antes de hacerlo.', 'Напишите нам и укажите код поездки. Мы сообщим, возможно ли изменение и сколько оно стоит, прежде чем его вносить.')}</p>
+    <p><a className="boton" href={base + 'contacto/'}>{L('Pedir un cambio o una devolución', 'Запросить изменение или возврат')}</a></p></Texto>;
+}
+
+export function Nosotros() {
+  const { L } = useIdioma();
+  const datos = [[L('Razón social', 'Юридическое название'), CONFIG.razonSocial], ['RUC', CONFIG.ruc], [L('Dirección', 'Адрес'), CONFIG.direccion]];
+  return <Texto titulo={L('Quiénes somos', 'О нас')}>
+    <p>{L('Go to Russia es una agencia de viajes dedicada a una sola ruta: Perú y Rusia, en los dos sentidos.', 'Go to Russia — турагентство, которое занимается одним направлением: Перу и Россия, в обе стороны.')}</p>
+    <h2>{L('Qué vendemos', 'Что мы продаём')}</h2>
+    <p>{L('Solo paquetes con vuelo. De ida, para quien va a estudiar o vive en Rusia. De vuelta, para quien regresa al Perú. Y de ida y vuelta, para vacaciones.', 'Только пакеты с перелётом. В Россию — для тех, кто едет учиться или живёт там. В Перу — для тех, кто возвращается домой. Туда и обратно — для отпуска.')}</p>
+    <h2>{L('Cómo trabajamos', 'Как мы работаем')}</h2>
+    <ul><li>{L('El precio que ves incluye el vuelo.', 'Цена на сайте включает перелёт.')}</li><li>{L('Te decimos la aerolínea y el hotel antes de confirmar el viaje.', 'Мы сообщаем авиакомпанию и отель до подтверждения поездки.')}</li><li>{L('Te atendemos en español y en ruso.', 'Мы говорим по-испански и по-русски.')}</li></ul>
+    <h2>{L('Datos de la empresa', 'Данные компании')}</h2>
+    {datos.map(([a, b]) => <div className="linea" key={a}><span>{a}</span><span>{b || L('Por publicar', 'Будет указано')}</span></div>)}
+    <h2>{L('Protección de menores', 'Защита детей')}</h2>
+    <p>{L('Rechazamos la explotación sexual de niñas, niños y adolescentes en el turismo y denunciamos cualquier caso que conozcamos.', 'Мы не приемлем сексуальную эксплуатацию детей и подростков в туризме и сообщаем о каждом известном нам случае.')}</p></Texto>;
+}
+
+export function Contacto() {
+  const { L } = useIdioma(), { whatsapp, correo } = CONFIG, hay = whatsapp || correo, [error, ponerError] = useState('');
+  const temas = [L('Quiero comprar un viaje', 'Хочу купить поездку'), L('Ya tengo una reserva', 'У меня есть бронь'), L('Cambio o devolución', 'Изменение или возврат'), L('Mis datos personales', 'Мои персональные данные'), L('Otro tema', 'Другое')];
+  const enviar = e => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(e.currentTarget)), vacio = !d.nombre.trim() || !d.mensaje.trim();
+    ponerError(vacio ? L('Escribe tu nombre y tu mensaje.', 'Напишите имя и сообщение.') : ''); if (vacio) return;
+    const t = encodeURIComponent([d.tema, `Nombre: ${d.nombre}`, d.codigo && `Código de viaje: ${d.codigo}`, d.mensaje].filter(Boolean).join('\n'));
+    if (whatsapp) window.open(`https://wa.me/${whatsapp}?text=${t}`, '_blank', 'noopener'); else location.href = `mailto:${correo}?subject=${encodeURIComponent(d.tema)}&body=${t}`;
+  };
+  return <Texto titulo={L('Contacto', 'Контакты')}>
+    {!hay && <p className="nota">{L('Todavía no hemos publicado un canal de atención. Este formulario se activará con el lanzamiento.', 'Канал связи ещё не опубликован. Форма заработает после запуска.')}</p>}
+    {whatsapp && <p>WhatsApp: <a href={'https://wa.me/' + whatsapp}>+{whatsapp}</a></p>}{correo && <p>{L('Correo', 'Эл. почта')}: <a href={'mailto:' + correo}>{correo}</a></p>}
+    <form noValidate onSubmit={enviar}><fieldset disabled={!hay}>
+      <Campo texto={L('Tema', 'Тема')}><select name="tema">{temas.map(t => <option key={t}>{t}</option>)}</select></Campo>
+      <div className="par"><Campo texto={L('Nombre y apellido', 'Имя и фамилия')}><input name="nombre" autoComplete="name" maxLength="100" /></Campo><Campo texto={L('Código de viaje (opcional)', 'Код поездки (необязательно)')}><input name="codigo" maxLength="20" placeholder="GTR-XXXXXX" /></Campo></div>
+      <Campo texto={L('Mensaje', 'Сообщение')}><textarea name="mensaje" rows="5" maxLength="1000" /></Campo>
+      <p className="error" role="alert">{error}</p><button className="boton">{whatsapp || !hay ? L('Escribir por WhatsApp', 'Написать в WhatsApp') : L('Escribir un correo', 'Написать письмо')}</button></fieldset></form>
+    <p>{L('¿Quieres presentar un reclamo formal?', 'Хотите подать официальную жалобу?')} <a href={base + 'reclamaciones/'}>{L('Ir al Libro de reclamaciones', 'Открыть книгу жалоб')}</a></p></Texto>;
+}
+
+export function Condiciones() {
+  return <Texto titulo="Términos y condiciones"><Legal />
+    <h2>Quién vende</h2><p>{CONFIG.razonSocial ? `Go to Russia es una marca de ${CONFIG.razonSocial}, RUC ${CONFIG.ruc}.` : 'La razón social y el RUC de Go to Russia se publicarán antes del lanzamiento.'}</p>
+    <h2>Reserva y contrato</h2>
+    <p>Enviar una solicitud no obliga a pagar. Go to Russia confirma por escrito la disponibilidad, la aerolínea, los hoteles y el precio final. El contrato empieza cuando el viajero acepta esa confirmación y paga el {pct} % o el total.</p>
+    {pagoAlReservar && <p>Si el viajero paga al reservar y Go to Russia no puede confirmar el viaje en las condiciones mostradas, puede aceptar la alternativa que se le proponga o recibir de vuelta todo lo pagado.</p>}
+    <h2>Precio y saldo</h2>
+    <p>Los precios están en dólares de EE. UU., por persona y en habitación doble. El saldo se paga hasta {dia} días antes de la salida. Lo que incluye cada paquete está en su página.</p>
+    <h2>Cambios y cancelaciones</h2><p>Se aplican las reglas de <a href={base + 'cancelaciones/'}>Cambios y devoluciones</a>.</p>
+    <h2>Documentos de viaje</h2>
+    <p>Cada viajero es responsable de tener pasaporte, visas y seguros. Go to Russia orienta, pero la autoridad migratoria de cada país decide el ingreso. En los paquetes de solo ida o solo vuelta el viajero debe poder demostrar su permiso de estadía o un boleto de salida.</p>
+    <h2>Reclamos</h2><p>Puedes usar el <a href={base + 'reclamaciones/'}>Libro de reclamaciones</a>. Eso no te impide acudir a Indecopi.</p>
+    <h2>Tus datos</h2><p>Explicamos cómo los usamos en <a href={base + 'privacidad/'}>Privacidad y cookies</a>.</p></Texto>;
+}
+
+export function Privacidad() {
+  return <Texto titulo="Privacidad y cookies"><Legal />
+    <h2>Qué datos usamos</h2><p>Tu nombre, nacionalidad, correo y teléfono, y los nombres de quienes viajan contigo. Los usamos para cotizar y gestionar tu viaje.</p>
+    <h2>Con quién los compartimos</h2><p>Solo con las aerolíneas, hoteles y operadores que los necesitan, incluso fuera del Perú. No los vendemos.</p>
+    {hayPagos && <p>Si pagas con tarjeta, Culqi recibe los datos de la tarjeta y procesa el pago. A Go to Russia solo le llegan el resultado, el monto y los datos de tu reserva.</p>}
+    <h2>Tus derechos</h2><p>Puedes pedir ver, corregir o borrar tus datos, u oponerte a su uso, según la Ley 29733 de Protección de Datos Personales. {CONFIG.correo ? `Escribe a ${CONFIG.correo}.` : 'El correo para hacerlo está pendiente de definir.'} Si no te respondemos, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.</p>
+    <h2 id="cookies">Cookies y datos en tu navegador</h2>
+    <p>Este navegador guarda tu idioma, el último paquete que viste y las solicitudes que preparas. Se borran si limpias los datos del sitio.</p>
+    <p>{CONFIG.analitica ? 'Si nos das permiso, usamos Google Analytics para contar visitas y saber qué paquetes interesan. Google puede guardar esos datos fuera del Perú. No le enviamos tu nombre, correo ni teléfono.' : 'Hoy no usamos cookies de medición ni de publicidad.'}</p>
+    <CambiarPermiso />
+    <p>Las letras de esta web se cargan desde Google Fonts, que recibe tu dirección IP al hacerlo.</p></Texto>;
+}

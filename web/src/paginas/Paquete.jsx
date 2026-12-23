@@ -1,0 +1,61 @@
+import { useEffect, useRef, useState } from 'react';
+import { cotizar, diasDe, fechaMaxima, fechaMinima, paquete, preciosPorMes, sumarDias } from '../catalogo.js';
+import { base, guardar, pagoAlReservar, parametro } from '../base.js';
+import { useIdioma } from '../idioma.jsx';
+import { medir } from '../medicion.jsx';
+import { Campo, Desglose, Duracion, Escena, Partes, Viajeros, nViajeros } from '../piezas.jsx';
+
+function Meses({ p, fecha, elegir }) {
+  const { L, mes, usd, listo } = useIdioma();
+  if (!listo) return <div className="meses">{Array.from({ length: 12 }, (_, i) => <button key={i} disabled>&nbsp;</button>)}</div>;
+  return <div className="meses">{preciosPorMes(p).map(x => <button type="button" key={x.mes} className={x.alta ? 'alta' : ''} disabled={!x.fecha} aria-pressed={fecha.startsWith(x.mes)} onClick={() => elegir(x)}>
+    <span>{mes(+x.mes.slice(5))} {x.mes.slice(0, 4)}</span><b>{x.fecha ? usd(x.precio) : L('Sin salidas', 'Нет выездов')}</b></button>)}</div>;
+}
+
+export function Paquete({ id }) {
+  const p = paquete(id), t = useIdioma(), { L, T, usd, listo, noches, fechaLarga } = t;
+  const [f, ponerFecha] = useState(''), [n, ponerN] = useState(2), [insiste, insistir] = useState(false), caja = useRef(null), campo = useRef(null);
+  useEffect(() => { ponerFecha(parametro('fecha') || ''); ponerN(nViajeros(parametro('viajeros'))); medir('ver_paquete', { paquete: id, tipo: p.tipo }); }, []);
+  const error = f || insiste ? t.motivo(p, f) : '', buena = f && !error ? f : '';
+  useEffect(() => { if (listo) guardar('ultimo', JSON.stringify({ id, fecha: buena, viajeros: n })); }, [listo, buena, n]);
+  useEffect(() => { document.title = `${T(p.nombre)} | Go to Russia`; }, [t.idioma]);
+  const c = cotizar(p, { fecha: buena, viajeros: n }), redondo = p.tipo === 'idavuelta';
+  const si = [
+    redondo ? L('Vuelo de ida y vuelta con escala', 'Перелёт туда и обратно с пересадкой') : L('Vuelo de un tramo con escala', 'Перелёт в одну сторону с пересадкой'),
+    p.maletas ? L('Dos maletas de 23 kg y equipaje de mano', 'Два места багажа по 23 кг и ручная кладь') : L('Una maleta de 23 kg y equipaje de mano', 'Одно место багажа 23 кг и ручная кладь'),
+    p.noches > 0 && L(`${noches(p.noches)} de hotel con desayuno`, `${noches(p.noches)} в отеле с завтраком`),
+    redondo ? L('Traslados de aeropuerto en el destino', 'Трансферы из аэропорта и в аэропорт') : p.noches ? L('Traslado del aeropuerto al hotel', 'Трансфер из аэропорта в отель') : L('Traslados en Moscú y en Lima', 'Трансферы в Москве и в Лиме'),
+    p.id === 'ida-estudiante' ? L('Chip local y un día de orientación en español', 'SIM-карта и ознакомительный день на испанском') : p.noches > 0 && L('Las visitas y los transportes del programa', 'Экскурсии и переезды по программе'),
+    L('Ayuda en español y ruso durante el viaje', 'Поддержка на испанском и русском языках'),
+  ].filter(Boolean);
+  const no = [
+    !redondo && L('Vuelo de regreso', 'Обратный перелёт'), L('Seguro de viaje', 'Туристическая страховка'),
+    p.noches > 0 && L('Almuerzos y cenas que no estén en el programa', 'Обеды и ужины вне программы'), L('Visas de tránsito, si tu escala las pide', 'Транзитные визы, если они нужны'),
+  ].filter(Boolean);
+  const reservar = () => { if (t.motivo(p, f)) { insistir(true); campo.current.focus(); return; } location.href = `${base}reservar/?paquete=${id}&fecha=${f}&viajeros=${n}`; };
+  return <>
+    <section className="cartel"><Escena nombre={p.escena} /><div>
+      <h1>{T(p.nombre)}</h1><p>{T(p.corto)}</p><p>{t.tipo(p.tipo)} · {t.ruta(p)} · <Duracion p={p} /></p>
+      <p className="precio"><b>{usd(cotizar(p, { viajeros: 2 }).porPersona)}</b><span>{L('por persona, desde', 'за человека, от')}</span></p>
+      <a className="boton claro" href="#cotiza">{L('Calcular mi viaje', 'Рассчитать поездку')}</a></div></section>
+    <div className="banda dos"><div>
+      <h2>{L('Cuánto cuesta cada mes', 'Цены по месяцам')}</h2>
+      <Meses p={p} fecha={buena} elegir={x => { ponerFecha(x.fecha); caja.current.scrollIntoView({ block: 'nearest' }); medir('elegir_mes', { paquete: id, mes_salida: x.mes }); }} />
+      <p className="suave">{L('Por persona, en habitación doble. En amarillo, temporada alta. Elige un mes y ajusta el día en el cálculo.', 'За человека в двухместном номере. Жёлтым отмечен высокий сезон. Выберите месяц и уточните день в расчёте.')}</p>
+      <h2 className="aire">{L('Día por día', 'По дням')}</h2>
+      {p.dias.map(d => <div className="dia" key={d.dia}><b>{d.dia.includes('–') ? L('Días', 'Дни') : L('Día', 'День')} {d.dia}</b><p>{T(d)}</p></div>)}
+      {p.nota && <p className="nota" style={{ marginTop: 18 }}>{T(p.nota)}</p>}
+      <h2 className="aire">{L('Qué incluye', 'Что входит')}</h2><ul className="incluye">{si.map(x => <li key={x}>{x}</li>)}</ul>
+      <h2>{L('Qué no incluye', 'Что не входит')}</h2><ul className="incluye no">{no.map(x => <li key={x}>{x}</li>)}</ul>
+    </div>
+    <aside className="resumen" id="cotiza" ref={caja}><h2>{L('Calcula tu viaje', 'Рассчитайте поездку')}</h2>
+      <Campo texto={L('Fecha de salida', 'Дата вылета')}><input ref={campo} type="date" value={f} min={listo ? fechaMinima() : undefined} max={listo ? fechaMaxima() : undefined} aria-invalid={!!error} onChange={e => ponerFecha(e.target.value)} /></Campo>
+      <Campo texto={L('Viajeros', 'Путешественники')}><Viajeros valor={n} alCambiar={ponerN} /></Campo>
+      <p className="error" role="alert">{error}</p>
+      <div aria-live="polite"><Desglose c={c} /><Partes c={c} fecha={buena} />
+        {buena && <p>{redondo ? L('Regresas el', 'Возвращение:') : L('Termina el', 'Окончание:')} {fechaLarga(sumarDias(buena, diasDe(p) - 1))}. {c.alta && L('Es temporada alta (+12 %).', 'Высокий сезон (+12 %).')}</p>}</div>
+      <button className="boton" onClick={reservar}>{L('Reservar', 'Забронировать')}</button>
+      {!pagoAlReservar && <p className="suave" style={{ margin: '12px 0 0' }}>{L('No pagas hasta que confirmemos vuelo y hotel.', 'Оплата только после подтверждения рейса и отеля.')}</p>}
+    </aside></div>
+  </>;
+}

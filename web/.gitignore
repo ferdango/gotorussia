@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.ssr/
+pagos/.env
+pagos/.dev.vars

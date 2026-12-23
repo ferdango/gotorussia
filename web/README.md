@@ -1,0 +1,25 @@
+# Go to Russia (React)
+
+Web en React con Vite. Cada página sale como HTML completo y funciona en GitHub Pages. El cobro usa un servicio aparte, en `pagos/`, porque la llave secreta de Culqi no puede estar en una web pública.
+
+- `npm install` y `npm run construir`: genera la web en `dist/`.
+- `npm test`: prueba el servicio de cobro.
+- Textos en `src/paginas/`. Paquetes, precios y ajustes en `src/catalogo.js`.
+
+## Probar pagos sin dinero
+
+    PAGO_AL_RESERVAR=1 CLAVE_EQUIPO=una-clave-de-20-letras npm run pagos
+    VITE_PAGOS_URL=http://localhost:4390 VITE_CULQI_PUBLICA=simulada VITE_PAGO_AL_RESERVAR=1 npm run construir
+    npx vite preview --port 4173
+
+Abre http://localhost:4173/gotorussia/. Para crear un link: `/crear-link/`.
+
+## Activar Culqi
+
+1. En CulqiPanel, copia las llaves de prueba.
+2. Publica `pagos/` en Cloudflare Workers y guarda como secretos `CULQI_LLAVE_SECRETA`, `LINK_SECRETO` (32 letras o más, al azar) y `CLAVE_EQUIPO` (20 o más).
+3. En `src/catalogo.js` completa `pagos.url` y `pagos.llavePublica`.
+4. Prueba con las tarjetas de prueba de Culqi: aprobada, rechazada y con verificación del banco. Revisa que pagar dos veces no cobre dos veces.
+5. Pasa a las llaves reales y pon `demo` en `false`. Con `demo` en `true` el servicio rechaza la llave real.
+
+`alReservar` (web) y `PAGO_AL_RESERVAR` (servicio) activan el pago al reservar. Déjalos apagados hasta tener precios y cupos reales. Los links funcionan sin ellos.

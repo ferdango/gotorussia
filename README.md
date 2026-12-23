@@ -1,5 +1,7 @@
 # Go to Russia
 
+> **La web publicada sale de [`web/`](web/README.md) (React).** Cada cambio en `master` la prueba y la publica sola. Los demás archivos de esta carpeta son de la versión anterior.
+
 Web estática de paquetes de viaje entre Perú y Rusia: ida, vuelta o ida y vuelta. En español y ruso.
 
 https://ferdango.github.io/gotorussia/

@@ -1,0 +1,9 @@
+name = "gotorussia-pagos"
+main = "worker.mjs"
+compatibility_date = "2026-10-01"
+
+[vars]
+ORIGEN = "https://ferdango.github.io"
+WEB = "https://ferdango.github.io/gotorussia"
+PAGO_AL_RESERVAR = "0"
+# Secretos, nunca en este archivo: CULQI_LLAVE_SECRETA, LINK_SECRETO (32+ letras), CLAVE_EQUIPO (20+ letras)
