@@ -1,29 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { paquete } from '../catalogo.js';
 import { base } from '../base.js';
 import { useIdioma } from '../idioma.jsx';
+import { Seguridad } from './Seguridad.jsx';
 import { Campo, Fichas } from '../piezas.jsx';
-import { borrarCuenta, cambiarCuenta, enLinea, entrar, pedirCodigo, salir, simulada, sincronizar, useCuenta } from '../cuenta.js';
+import { borrarCuenta, cambiarCuenta, enLinea, salir, sincronizar, useCuenta } from '../cuenta.js';
 import { rutaVuelo } from '../reservas.js';
 
-function Entrar() {
-  const { L } = useIdioma(), [correo, ponerCorreo] = useState(''), [paso, ir] = useState('correo'), [codigo, ponerCodigo] = useState(''), [error, ponerError] = useState(''), [ocupado, ocupar] = useState(false), campo = useRef(null);
-  useEffect(() => { if (paso === 'codigo') campo.current.focus(); }, [paso]);
-  const hacer = async f => { ponerError(''); ocupar(true); try { await f(); } catch (e) {
-    ponerError(['otp_expired', 'invalid_credentials'].includes(e.code) ? L('El código no es correcto o ya venció.', 'Код неверный или устарел.') : e.status === 429 ? L('Ya te enviamos un código. Espera un minuto antes de pedir otro.', 'Код уже отправлен. Подождите минуту.') : L('No pudimos conectarnos. Inténtalo de nuevo.', 'Нет соединения. Попробуйте ещё раз.'));
-  } ocupar(false); };
-  const limpio = correo.trim().toLowerCase();
-  const pedir = e => { e?.preventDefault(); if (!/^\S+@\S+\.\S+$/.test(limpio)) return ponerError(L('Escribe un correo válido.', 'Введите адрес почты.')); hacer(async () => { await pedirCodigo(limpio); ir('codigo'); }); };
-  return <div className="angosta entrar"><h1>{L('Entra a tu cuenta', 'Вход в кабинет')}</h1>
-    <p>{L('Tus viajes, favoritos y viajeros en cualquier equipo. Sin contraseña: te enviamos un código. Si no tienes cuenta, la creamos al entrar.', 'Поездки, избранное и путешественники на любом устройстве. Без пароля: мы пришлём код. Если кабинета ещё нет, он появится после входа.')}</p>
-    {simulada && <p className="nota">Prueba: el código es 123456.</p>}
-    {paso === 'correo' ? <form noValidate onSubmit={pedir}><Campo texto={L('Correo', 'Эл. почта')}><input type="email" autoComplete="email" value={correo} maxLength="100" onChange={e => ponerCorreo(e.target.value)} /></Campo>
-      <p className="error" role="alert">{error}</p><button className="boton" disabled={ocupado}>{L('Enviarme el código', 'Получить код')}</button>
-      <p className="suave aire1">{L('Al entrar aceptas las', 'Входя, вы принимаете')} <a href={base + 'condiciones/'}>{L('condiciones', 'условия')}</a> {L('y la', 'и')} <a href={base + 'privacidad/'}>{L('política de privacidad', 'политику конфиденциальности')}</a>.</p></form>
-      : <form noValidate onSubmit={e => { e.preventDefault(); hacer(() => entrar(limpio, codigo.trim())); }}><p>{L('Enviamos un código a', 'Код отправлен на')} <strong>{limpio}</strong>. {L('Si no llega, revisa el correo no deseado.', 'Если письма нет, проверьте спам.')}</p>
-        <Campo texto={L('Código', 'Код')}><input ref={campo} inputMode="numeric" autoComplete="one-time-code" maxLength="10" value={codigo} onChange={e => ponerCodigo(e.target.value)} /></Campo>
-        <p className="error" role="alert">{error}</p><div className="acciones"><button className="boton" disabled={ocupado || !codigo.trim()}>{L('Entrar', 'Войти')}</button>
-          <button type="button" className="quitar" disabled={ocupado} onClick={pedir}>{L('Enviar otro código', 'Отправить ещё раз')}</button><button type="button" className="quitar" onClick={() => { ir('correo'); ponerCodigo(''); ponerError(''); }}>{L('Cambiar el correo', 'Изменить почту')}</button></div></form>}
+function SinSesion({ vencida }) {
+  const { L } = useIdioma();
+  return <div className="acceso"><h1>{L('Mi cuenta', 'Мой кабинет')}</h1>
+    {vencida && <p className="nota">{L('Tu sesión terminó. Ingresa otra vez para ver tus viajes.', 'Сеанс завершён. Войдите снова, чтобы увидеть поездки.')}</p>}
+    <p>{L('Ve tus viajes, favoritos y viajeros guardados desde cualquier equipo.', 'Поездки, избранное и сохранённые путешественники на любом устройстве.')}</p>
+    <div className="acciones"><a className="boton" href={base + 'ingresar/'}>{L('Ingresar', 'Войти')}</a><a className="boton claro" href={base + 'registro/'}>{L('Crear cuenta', 'Создать кабинет')}</a></div>
     <p className="aire1"><a href={base + 'mi-viaje/'}>{L('Buscar un viaje con su código', 'Найти поездку по коду')}</a></p></div>;
 }
 
@@ -56,14 +45,13 @@ function Datos({ c, hacer, listo, avisar }) {
       <div className="par"><Campo texto={L('Teléfono o WhatsApp', 'Телефон или WhatsApp')}><input name="telefono" type="tel" defaultValue={p.telefono} autoComplete="tel" maxLength="30" placeholder="+51" /></Campo>
         <Campo texto={L('Nacionalidad', 'Гражданство')}><input name="nacionalidad" defaultValue={p.nacionalidad} maxLength="60" /></Campo></div>
       <div className="acciones"><button className="boton">{L('Guardar mis datos', 'Сохранить')}</button><span role="status">{listo && L('Guardado.', 'Сохранено.')}</span></div></form>
-    <h3 className="aire">{enLinea ? L('Borrar mi cuenta', 'Удалить кабинет') : L('Borrar mis datos de este navegador', 'Удалить данные из этого браузера')}</h3>
-    <p>{enLinea ? L('Se borran tus datos, favoritos, viajeros y solicitudes. Los viajes en curso o pagados los conserva Go to Russia para atenderlos. No se puede deshacer.', 'Удалятся ваши данные, избранное, путешественники и заявки. Текущие и оплаченные поездки останутся у Go to Russia. Отменить нельзя.')
-      : L('Se borran tus datos, favoritos, viajeros y las solicitudes guardadas aquí. No se puede deshacer.', 'Удалятся ваши данные, избранное, путешественники и сохранённые здесь заявки. Отменить нельзя.')}</p>
-    {seguro ? <div className="acciones"><button className="boton" onClick={() => hacer(borrarCuenta)}>{L('Sí, borrar todo', 'Да, удалить всё')}</button><button className="boton claro" onClick={() => asegurar(false)}>{L('No, conservar', 'Нет, оставить')}</button></div>
-      : <button className="quitar" onClick={() => asegurar(true)}>{L('Borrar', 'Удалить')}</button>}</>;
+    {!enLinea && <><h3 className="aire">{L('Borrar mis datos de este navegador', 'Удалить данные из этого браузера')}</h3>
+      <p>{L('Se borran tus datos, favoritos, viajeros y las solicitudes guardadas aquí. No se puede deshacer.', 'Удалятся ваши данные, избранное, путешественники и сохранённые здесь заявки. Отменить нельзя.')}</p>
+      {seguro ? <div className="acciones"><button className="boton" onClick={() => hacer(borrarCuenta)}>{L('Sí, borrar todo', 'Да, удалить всё')}</button><button className="boton claro" onClick={() => asegurar(false)}>{L('No, conservar', 'Нет, оставить')}</button></div>
+        : <button className="quitar" onClick={() => asegurar(true)}>{L('Borrar', 'Удалить')}</button>}</>}</>;
 }
 
-const PARTES = ['viajes', 'favoritos', 'viajeros', 'datos'];
+const PARTES = ['viajes', 'favoritos', 'viajeros', 'datos', ...(enLinea ? ['seguridad'] : [])];
 export function MiCuenta() {
   const { L } = useIdioma(), c = useCuenta(), [parte, ver] = useState('viajes'), [error, ponerError] = useState(''), [listo, avisar] = useState(false), dentro = c && (!enLinea || c.correo);
   const fallo = L('No pudimos guardar en línea. Tus cambios siguen en este navegador y se subirán cuando vuelvas a entrar.', 'Не удалось сохранить онлайн. Изменения остались в этом браузере и отправятся позже.');
@@ -71,17 +59,18 @@ export function MiCuenta() {
   useEffect(() => { const f = () => { const h = location.hash.slice(1); ver(PARTES.includes(h) ? h : 'viajes'); avisar(false); }; f(); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
   useEffect(() => { sincronizar().catch(() => ponerError(L('No pudimos traer lo último de tu cuenta. Ves lo guardado en este navegador.', 'Не удалось обновить кабинет. Показаны данные из этого браузера.'))); }, []);
   if (!c) return <div className="banda"><h1>{L('Mi cuenta', 'Мой кабинет')}</h1></div>;
-  if (!dentro) return <div className="banda"><Entrar /></div>;
-  const nombres = { viajes: L('Mis viajes', 'Мои поездки'), favoritos: L('Favoritos', 'Избранное'), viajeros: L('Viajeros', 'Путешественники'), datos: L('Mis datos', 'Мои данные') }, favoritos = c.favoritos.map(paquete).filter(Boolean);
+  if (!dentro) return <div className="banda"><SinSesion vencida={c.vencida} /></div>;
+  const nombres = { viajes: L('Mis viajes', 'Мои поездки'), favoritos: L('Favoritos', 'Избранное'), viajeros: L('Viajeros', 'Путешественники'), datos: L('Mis datos', 'Мои данные'), seguridad: L('Seguridad', 'Безопасность') }, favoritos = c.favoritos.map(paquete).filter(Boolean);
   const cuantos = { viajes: c.viajes.length, favoritos: favoritos.length, viajeros: c.viajeros.length };
   return <div className="banda"><div className="titulo"><h1>{c.perfil.nombre ? L(`Hola, ${c.perfil.nombre.split(' ')[0]}`, `Здравствуйте, ${c.perfil.nombre.split(' ')[0]}`) : L('Mi cuenta', 'Мой кабинет')}</h1>
     {c.correo && <p>{c.correo} <button className="quitar" onClick={() => hacer(salir)}>{L('Salir', 'Выйти')}</button></p>}</div>
-    {!enLinea && <p className="nota">{L('Por ahora tu cuenta vive solo en este navegador: no la verás en otro equipo y se borra si limpias sus datos.', 'Пока кабинет хранится только в этом браузере: на другом устройстве его не будет, а при очистке данных он удалится.')}</p>}
+    {!enLinea && <p className="nota">{L('Por ahora tu cuenta vive solo en este navegador: no la verás en otro equipo y se borra si limpias sus datos.', 'Пока кабинет хранится только в этом браузере: на другом устройстве его не будет, а при очистке данных он удалится.')} <a href={base + 'ingresar/'}>{L('Ingresar', 'Войти')}</a> · <a href={base + 'registro/'}>{L('Crear cuenta', 'Создать кабинет')}</a></p>}
     <p className="error" role="alert">{error}</p>
     <div className="cuenta"><nav aria-label={L('Mi cuenta', 'Мой кабинет')}>{PARTES.map(k => <a key={k} href={'#' + k} aria-current={parte === k ? 'page' : undefined}>{nombres[k]}{cuantos[k] > 0 && <span>{cuantos[k]}</span>}</a>)}</nav>
       <section><h2>{nombres[parte]}</h2>
         {parte === 'viajes' && <Viajes viajes={c.viajes} />}
         {parte === 'favoritos' && (favoritos.length ? <Fichas lista={favoritos} /> : <><p>{L('Toca el corazón de un paquete para guardarlo aquí.', 'Нажмите на сердечко, чтобы сохранить пакет.')}</p><a className="boton" href={base + 'paquetes/'}>{L('Ver paquetes', 'Смотреть пакеты')}</a></>)}
         {parte === 'viajeros' && <Personas viajeros={c.viajeros} hacer={hacer} />}
-        {parte === 'datos' && <Datos key={JSON.stringify(c.perfil)} c={c} hacer={hacer} listo={listo} avisar={avisar} />}</section></div></div>;
+        {parte === 'datos' && <Datos key={JSON.stringify(c.perfil)} c={c} hacer={hacer} listo={listo} avisar={avisar} />}
+        {parte === 'seguridad' && <Seguridad correo={c.correo} />}</section></div></div>;
 }

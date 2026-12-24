@@ -4,6 +4,7 @@ import { base, pagoAlReservar, parametro } from '../base.js';
 import { useIdioma } from '../idioma.jsx';
 import { Campo, Desglose, Duracion, Viajeros, nViajeros } from '../piezas.jsx';
 import { Acepta, DatosContacto, Opcion, Situacion, revisar } from '../formulario.jsx';
+import { InvitaIngresar } from './Acceso.jsx';
 import { sumarViajeros, useCuenta } from '../cuenta.js';
 import { crearReserva } from '../reservas.js';
 
@@ -31,7 +32,7 @@ export function Reservar() {
       location.href = ahora ? `${base}pagar/#r=${r.codigo}` : `${base}mi-viaje/`;
     } catch { ponerError(L('Tu navegador no pudo guardar la solicitud. Prueba fuera del modo privado; tus datos siguen aquí.', 'Браузер не смог сохранить заявку. Попробуйте вне приватного режима: данные остались на странице.')); }
   };
-  return <div className="banda reserva"><h1>{L('Reserva tu viaje', 'Оформление заявки')}</h1><div className="dos">
+  return <div className="banda reserva"><h1>{L('Reserva tu viaje', 'Оформление заявки')}</h1><InvitaIngresar pagina="reservar" /><div className="dos">
     <form ref={form} noValidate onSubmit={enviar}>
       <fieldset><legend>{L('Tu viaje', 'Поездка')}</legend>
         <Campo texto={L('Paquete', 'Пакет')}><select value={id} onChange={e => ponerId(e.target.value)}>{Object.keys(TIPOS).map(k => <optgroup key={k} label={t.tipo(k)}>{PAQUETES.filter(x => x.tipo === k).map(x => <option key={x.id} value={x.id}>{`${T(x.nombre)} (${t.ruta(x)})`}</option>)}</optgroup>)}</select></Campo>

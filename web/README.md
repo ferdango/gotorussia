@@ -30,10 +30,10 @@ Abre http://localhost:4173/gotorussia/. Para crear un link: `/crear-link/`.
 Sin configurar, la cuenta vive solo en el navegador del cliente. Para que entre con su correo desde cualquier equipo:
 
 1. Crea un proyecto de Supabase solo para esta web y ejecuta `cuentas/esquema.sql` en su editor SQL.
-2. En Authentication, pon `{{ .Token }}` en las plantillas «Confirm signup» y «Magic link», para que llegue un código.
-3. Configura un correo de envío propio (SMTP). El de Supabase solo manda 2 correos por hora.
+2. En Authentication, copia los correos de `cuentas/correos.md`. Cada uno envía un código, no un enlace.
+3. En Authentication, activa la confirmación del correo, el cambio de correo con doble confirmación y la exigencia de la contraseña actual para cambiarla. Contraseña mínima: 8 caracteres. Código: 6 dígitos. Configura un correo de envío propio (SMTP): el de Supabase solo manda 2 por hora.
 4. En `src/catalogo.js` completa `cuentas.url` y `cuentas.llavePublica` con la llave publicable (`sb_publishable_...`), nunca la secreta.
-5. Prueba con dos correos distintos: entrar, guardar, salir, volver a entrar y borrar la cuenta.
+5. Prueba con dos correos distintos: registro, ingreso con contraseña y con código, contraseña olvidada, cambio de contraseña y de correo, cierre de las demás sesiones y borrado.
 
 El equipo cambia el estado de cada viaje en la tabla `viajes`: `guardada`, `revision`, `confirmada`, `pagada` o `cancelada`.
 

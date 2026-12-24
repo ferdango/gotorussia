@@ -5,6 +5,7 @@ import { useIdioma } from '../idioma.jsx';
 import { medir } from '../medicion.jsx';
 import { Campo } from '../piezas.jsx';
 import { Acepta, DatosContacto, Situacion, revisar } from '../formulario.jsx';
+import { InvitaIngresar } from './Acceso.jsx';
 import { crearVuelo } from '../reservas.js';
 import { DIAS_MINIMOS_VUELO, EQUIPAJES, OTRA, REGIONES, SALIDAS, destino, diasEntre, esSur, problemaVuelo, salida, vueloMinimo } from '../vuelos.js';
 
@@ -47,6 +48,7 @@ export function Vuelos() {
   const elegir = id => { cambiar({ a: id }); medir('elegir_destino_vuelo', { destino: id }); viaje.current.scrollIntoView({ block: 'start' }); };
   return <><div className="banda"><h1>{L('Vuelos del Perú a Rusia', 'Авиабилеты из Перу в Россию')}</h1>
     <p className="aire0">{L('Solo el vuelo, sin hotel. Dinos a qué ciudad vas y te enviamos opciones con precio final.', 'Только перелёт, без отеля. Укажите город, и мы пришлём варианты с окончательной ценой.')}</p>
+    <InvitaIngresar pagina="vuelos" />
     <div className="dos">
       <form ref={form} noValidate onSubmit={enviar}>
         <fieldset ref={viaje} tabIndex="-1"><legend>{L('Tu vuelo', 'Перелёт')}</legend>

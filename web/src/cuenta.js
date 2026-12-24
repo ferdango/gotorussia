@@ -28,19 +28,22 @@ async function subir() {
   const c = leerCuenta(); await (await abrir()).guardar({ perfil: c.perfil, viajeros: c.viajeros, favoritos: c.favoritos });
   const ahora = leerCuenta(); if (JSON.stringify(ahora) === JSON.stringify(c)) escribir({ ...c, pendiente: false });
 }
-export const pedirCodigo = async correo => (await abrir()).pedirCodigo(correo);
-export async function entrar(correo, codigo) {
-  await (await abrir()).entrar(correo, codigo); guardar('sesion', correo);
-  // Une lo que había en este navegador con lo que ya tenía la cuenta.
-  const aqui = leerCuenta(), alla = { ...VACIA, ...await (await abrir()).leer() };
-  escribir({ perfil: { ...aqui.perfil, ...alla.perfil }, viajeros: unir(alla.viajeros, aqui.viajeros), favoritos: [...new Set([...alla.favoritos, ...aqui.favoritos])].slice(0, 50), pendiente: true });
-  await sincronizar();
+export const servidor = abrir;
+/** f abre la sesión en el servidor; después une lo que había en este navegador con lo que ya tenía la cuenta. */
+export async function abrirSesion(correo, f, perfil) {
+  const s = await abrir(); await f(s);
+  const aqui = leerCuenta(), alla = { ...VACIA, ...await s.leer() }; guardar('sesion', correo); borrar('sesion-vencida');
+  escribir({ perfil: { ...aqui.perfil, ...perfil, ...alla.perfil }, viajeros: unir(alla.viajeros, aqui.viajeros), favoritos: [...new Set([...alla.favoritos, ...aqui.favoritos])].slice(0, 50), pendiente: true });
+  await sincronizar().catch(() => {});   // ya hay sesión: lo pendiente se sube en la próxima visita
+}
+export async function cambiarCorreo(nuevo, codigoActual, codigoNuevo) {
+  await (await abrir()).confirmarCambioCorreo(correoSesion(), codigoActual, nuevo, codigoNuevo); guardar('sesion', nuevo); avisar();
 }
 /** Trae lo guardado en línea y sube lo que falte. Lanza error si no hay conexión. */
 export async function sincronizar() {
   const correo = correoSesion(); if (!correo) return;
   const r = await abrir();
-  if (!await r.sigue(correo)) return olvidar(correo);
+  if (!await r.sigue(correo)) { guardar('sesion-vencida', '1'); return olvidar(correo); }
   if (leerCuenta().pendiente) await subir(); else { const x = await r.leer(); if (x && !leerCuenta().pendiente) escribir({ ...VACIA, ...x, pendiente: false }); }
   let alla = await r.viajes(); const faltan = guardadas().filter(v => deCorreo(v, correo) && !alla.some(x => x.codigo === v.codigo));
   if (faltan.length) { await r.guardarViajes(faltan.map(({ estadoCuenta, ...datos }) => ({ codigo: datos.codigo, datos }))); alla = await r.viajes(); }
@@ -48,7 +51,7 @@ export async function sincronizar() {
   reemplazar([...locales.filter(l => !alla.some(x => x.codigo === l.codigo)), ...nuevos]); avisar();
 }
 /** Quita de este navegador los datos de la persona, para equipos compartidos. */
-function olvidar(correo) { borrar('sesion'); borrar('cuenta'); borrar('ultimo'); reemplazar(guardadas().filter(v => !deCorreo(v, correo))); avisar(); }
+function olvidar(correo) { borrar('sesion'); borrar('cuenta'); borrar('ultimo'); reemplazar(guardadas().filter(v => !deCorreo(v, correo) && !v.estadoCuenta)); avisar(); }
 export async function salir() { const c = correoSesion(); try { await (await abrir()).salir(); } finally { olvidar(c); } }
 export async function borrarCuenta() {
   if (enLinea) { const c = correoSesion(); await (await abrir()).borrar(); olvidar(c); }
@@ -59,7 +62,7 @@ export async function borrarCuenta() {
 export function useCuenta() {
   const [c, poner] = useState(null);
   useEffect(() => {
-    const f = () => poner({ ...leerCuenta(), correo: correoSesion(), viajes: guardadas() }); f();
+    const f = () => poner({ ...leerCuenta(), correo: correoSesion(), vencida: !!sacar('sesion-vencida'), viajes: guardadas() }); f();
     addEventListener('cuenta', f); addEventListener('storage', f); return () => { removeEventListener('cuenta', f); removeEventListener('storage', f); };
   }, []);
   return c;

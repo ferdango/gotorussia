@@ -108,6 +108,7 @@ export function Contacto() {
 export function Condiciones() {
   return <Texto titulo="Términos y condiciones"><Legal />
     <h2>Quién vende</h2><p>{CONFIG.razonSocial ? `Go to Russia es una marca de ${CONFIG.razonSocial}, RUC ${CONFIG.ruc}.` : 'La razón social y el RUC de Go to Russia se publicarán antes del lanzamiento.'}</p>
+    {enLinea && <><h2>Tu cuenta</h2><p>Crear una cuenta es gratis y no es obligatorio para comprar. Cuida tu contraseña y avísanos si alguien entró sin tu permiso. Puedes borrar la cuenta cuando quieras.</p></>}
     <h2>Reserva y contrato</h2>
     <p>Enviar una solicitud no obliga a pagar. Go to Russia confirma por escrito la disponibilidad, la aerolínea, los hoteles y el precio final. El contrato empieza cuando el viajero acepta esa confirmación y paga el {pct} % o el total.</p>
     {pagoAlReservar && <p>Si el viajero paga al reservar y Go to Russia no puede confirmar el viaje en las condiciones mostradas, puede aceptar la alternativa que se le proponga o recibir de vuelta todo lo pagado.</p>}
@@ -125,7 +126,7 @@ export function Condiciones() {
 export function Privacidad() {
   return <Texto titulo="Privacidad y cookies"><Legal />
     <h2>Qué datos usamos</h2><p>Tu nombre, nacionalidad, correo y teléfono, y los nombres de quienes viajan contigo. Los usamos para cotizar y gestionar tu viaje.</p>
-    <h2>Mi cuenta</h2><p>{enLinea ? 'Si creas una cuenta, guardamos en línea tu correo, tus datos de contacto, tus favoritos, los viajeros que agregues y tus solicitudes. Los almacena Supabase, nuestro proveedor, en servidores fuera del Perú. Puedes borrar la cuenta desde Mis datos.' : 'Tus datos, favoritos y viajeros se guardan solo en tu navegador. Puedes borrarlos desde Mi cuenta.'} Si agregas a otras personas, avísales. No guardamos números de pasaporte ni de tarjeta.</p>
+    <h2>Mi cuenta</h2><p>{enLinea ? 'Si creas una cuenta, guardamos en línea tu correo, tu contraseña cifrada (nadie de Go to Russia puede verla), tus datos de contacto, tus favoritos, los viajeros que agregues y tus solicitudes. Los almacena Supabase, nuestro proveedor, en servidores fuera del Perú. Puedes borrar la cuenta desde Seguridad.' : 'Tus datos, favoritos y viajeros se guardan solo en tu navegador. Puedes borrarlos desde Mi cuenta.'} Si agregas a otras personas, avísales. No guardamos números de pasaporte ni de tarjeta.</p>
     <h2>Con quién los compartimos</h2><p>Solo con las aerolíneas, hoteles y operadores que los necesitan, incluso fuera del Perú. No los vendemos.</p>
     {hayPagos && <p>Si pagas con tarjeta, Culqi recibe los datos de la tarjeta y procesa el pago. A Go to Russia solo le llegan el resultado, el monto y los datos de tu reserva.</p>}
     <h2>Tus derechos</h2><p>Puedes pedir ver, corregir o borrar tus datos, u oponerte a su uso, según la Ley 29733 de Protección de Datos Personales. {CONFIG.correo ? `Escribe a ${CONFIG.correo}.` : 'El correo para hacerlo está pendiente de definir.'} Si no te respondemos, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.</p>

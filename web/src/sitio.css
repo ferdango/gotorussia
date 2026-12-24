@@ -144,3 +144,6 @@ fieldset:focus{outline:0}
 .usar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}.usar button{font:500 15px "Golos Text",sans-serif;min-height:44px;padding:0 14px;background:#eef1fd;color:var(--tinta);border:1.5px solid var(--azul);border-radius:7px;cursor:pointer}
 .acciones{align-items:center}.entrar{padding:0;margin:0}
 @media(max-width:800px){.cuenta{grid-template-columns:minmax(0,1fr)}.cuenta nav{grid-template-columns:1fr 1fr}.cuenta nav a{background:#f6f3f8}}
+.acceso>*{max-width:520px}.acceso{padding-inline:max(16px,calc((100vw - 520px)/2))}.banda .acceso{padding:0}.acceso .boton.grande{width:100%}.acceso h1:focus{outline:0}
+.clave{position:relative}.clave input{padding-right:92px!important}.clave button{position:absolute;right:4px;top:4px;height:40px;padding:0 12px;border:0;border-radius:5px;background:#f1edf5;font:500 14px "Golos Text",sans-serif;color:var(--tinta);cursor:pointer}
+.campo>label>span{display:block;font-size:14px;font-weight:500;margin-bottom:4px}.campo>p{font-size:15px;margin:6px 0 0}.alto{align-items:start}.quitar:disabled{color:var(--suave);text-decoration:none;cursor:default}
