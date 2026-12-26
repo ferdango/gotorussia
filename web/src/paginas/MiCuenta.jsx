@@ -66,7 +66,8 @@ export function MiCuenta() {
   const cuantos = { viajes: c.viajes.length, favoritos: favoritos.length, viajeros: c.viajeros.length };
   return <div className="banda"><div className="titulo"><h1>{c.perfil.nombre ? L(`Hola, ${c.perfil.nombre.split(' ')[0]}`, `Здравствуйте, ${c.perfil.nombre.split(' ')[0]}`) : L('Mi cuenta', 'Мой кабинет')}</h1>
     {c.correo && <p>{c.correo} <button className="quitar" onClick={() => hacer(salir)}>{L('Salir', 'Выйти')}</button></p>}</div>
-    {!enLinea && <p className="nota">{L('Por ahora tu cuenta vive solo en este navegador: no la verás en otro equipo y se borra si limpias sus datos.', 'Пока кабинет хранится только в этом браузере: на другом устройстве его не будет, а при очистке данных он удалится.')} <a href={base + 'ingresar/'}>{L('Ingresar', 'Войти')}</a> · <a href={base + 'registro/'}>{L('Crear cuenta', 'Создать кабинет')}</a></p>}
+    {!enLinea && <p className="nota">{L('Por ahora tu cuenta vive solo en este navegador: no la verás en otro equipo y se borra si limpias sus datos.', 'Пока кабинет хранится только в этом браузере: на другом устройстве его не будет, а при очистке данных он удалится.')}</p>}
+    {!enLinea && <div className="acciones"><a className="boton" href={base + 'ingresar/'}>{L('Ingresar', 'Войти')}</a><a className="boton claro" href={base + 'registro/'}>{L('Crear cuenta', 'Создать кабинет')}</a></div>}
     <p className="error" role="alert">{error}</p>
     <div className="cuenta"><nav aria-label={L('Mi cuenta', 'Мой кабинет')}>{PARTES.map(k => <a key={k} href={'#' + k} aria-current={parte === k ? 'page' : undefined}>{nombres[k]}{cuantos[k] > 0 && <span>{cuantos[k]}</span>}</a>)}</nav>
       <section><h2>{nombres[parte]}</h2>

@@ -175,3 +175,7 @@ main:has(.barra)~.pie{padding-bottom:110px}main:has(.barra)~.flotante{bottom:90p
 @media(prefers-reduced-motion:reduce){.barra{transition:none}}
 @media print{.flotante,.barra,.volver,.menores,details{display:none!important}}
 .boleto .cifra{white-space:nowrap;font-size:clamp(21px,5.6vw,38px)}
+.entrada{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid #fff;border-radius:7px;color:#fff;font-weight:700;text-decoration:none}.entrada:hover,.entrada[aria-current]{background:#fff;color:var(--rojo)}
+@media(max-width:620px){.cab{gap:8px 10px}.entrada{margin-left:auto;padding:0 10px;font-size:15px;min-height:40px}.entrada+.idioma{margin-left:0}.entrada+.idioma button{min-width:36px;height:40px}.cab .logo{font-size:17px;gap:7px}.cab .logo svg{width:25px;height:25px}}
+@media(max-width:385px){.cab{column-gap:6px}.cab .logo{font-size:15px;gap:5px}.cab .logo svg{width:21px;height:21px}.entrada{padding:0 8px;font-size:14px}.entrada+.idioma button{min-width:32px;padding:0 6px}.cab nav{gap:0 5px}.cab nav a{font-size:14px;letter-spacing:-.01em}}
+@media(min-width:621px) and (max-width:900px){.cab nav{order:3;width:100%;margin:0}.entrada{margin-left:auto}}

@@ -26,12 +26,13 @@ const PAGINAS = {
 
 function Cabecera({ ruta }) {
   const { L, idioma, elegir } = useIdioma(), cuenta = useCuenta(), entrar = enLinea && cuenta && !cuenta.correo, zona = { paquete: 'paquetes', reservar: 'paquetes', 'como-comprar': 'preguntas', cancelaciones: 'preguntas', 'mi-viaje': 'mi-cuenta', registro: 'ingresar', recuperar: 'ingresar' }[ruta.split('/')[0]] || ruta;
-  const En = ({ a, children }) => <a href={`${base}${a}/`} aria-current={zona === a || (a === 'mi-cuenta' && zona === 'ingresar') ? (ruta === a ? 'page' : 'true') : undefined}>{children}</a>;
+  const En = ({ a, children }) => <a href={`${base}${a}/`} aria-current={zona === a || (enLinea && a === 'mi-cuenta' && zona === 'ingresar') ? (ruta === a ? 'page' : 'true') : undefined}>{children}</a>;
   return <><a className="saltar" href="#contenido">{L('Ir al contenido', 'К содержанию')}</a>
     {CONFIG.demo && <p className="aviso">{L('Versión de prueba: precios referenciales y todavía no se cobra nada.', 'Тестовая версия: цены ориентировочные, оплата не принимается.')}</p>}
     <header className="cab">
       <a className="logo" href={base}><svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M3 0h3v2h1v1h2v3H7v1H6v2H3V7H2V6H0V3h2V2h1z" /><path fill="var(--rojo)" d="M4 1h1v3h3v1H5v3H4V5H1V4h3z" /></svg>Go to Russia</a>
       <nav aria-label="Principal">{En({ a: 'paquetes', children: L('Paquetes', 'Пакеты') })}{En({ a: 'vuelos', children: L('Vuelos', 'Билеты') })}{En({ a: 'preguntas', children: L('Ayuda', 'Помощь') })}{En({ a: 'contacto', children: L('Contacto', 'Контакты') })}{En({ a: entrar ? 'ingresar' : 'mi-cuenta', children: entrar ? L('Ingresar', 'Войти') : L('Mi cuenta', 'Кабинет') })}</nav>
+      {!enLinea && <a className="entrada" href={base + 'ingresar/'} aria-current={zona === 'ingresar' ? 'true' : undefined}>{L('Ingresar', 'Войти')}</a>}
       <div className="idioma" role="group" aria-label="Idioma / Язык">{[['es', 'Español'], ['ru', 'Русский']].map(([i, n]) => <button key={i} lang={i} aria-label={n} aria-pressed={idioma === i} onClick={() => elegir(i)}>{i.toUpperCase()}</button>)}</div>
     </header></>;
 }
