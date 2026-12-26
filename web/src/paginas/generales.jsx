@@ -1,31 +1,26 @@
 // Páginas generales de la tienda. Los textos legales van solo en español hasta que los revise un abogado.
-import { useState } from 'react';
-import { CONFIG, PAQUETES } from '../catalogo.js';
+import { useEffect, useRef, useState } from 'react';
+import { CONFIG } from '../catalogo.js';
 import { base, hayPagos, pagoAlReservar } from '../base.js';
-import { enLinea } from '../cuenta.js';
+import { enLinea, useCuenta } from '../cuenta.js';
 import { useIdioma } from '../idioma.jsx';
 import { CambiarPermiso } from '../medicion.jsx';
-import { Campo, Fichas } from '../piezas.jsx';
+import { Campo } from '../piezas.jsx';
 import { Lista, PREGUNTAS } from '../preguntas.jsx';
 
 const pct = CONFIG.anticipo * 100, dia = CONFIG.saldoDias;
 const Texto = ({ titulo, children }) => <div className="banda angosta texto"><h1>{titulo}</h1>{children}</div>;
 const Legal = () => <p className="nota">Texto propuesto. Debe revisarlo un abogado antes del lanzamiento. <span lang="ru">Юридический текст доступен на испанском языке.</span></p>;
 
-export function Paquetes() {
-  const { L } = useIdioma(), de = (t, o) => PAQUETES.filter(p => p.tipo === t && p.origen === o);
-  const grupos = [['lima', L('Ida y vuelta desde Lima', 'Туда и обратно из Лимы'), de('idavuelta', 'LIM')], ['moscu', L('Ida y vuelta desde Moscú', 'Туда и обратно из Москвы'), de('idavuelta', 'MOW')],
-    ['ida', L('Solo ida: Lima a Rusia', 'В одну сторону: из Лимы в Россию'), de('ida', 'LIM')], ['vuelta', L('Solo vuelta: Moscú al Perú', 'В одну сторону: из Москвы в Перу'), de('vuelta', 'MOW')]];
-  return <div className="banda"><h1>{L('Todos los paquetes', 'Все пакеты')}</h1>
-    <p>{L('Precio por persona en habitación doble, con vuelo.', 'Цена за человека в двухместном номере, с перелётом.')}</p>
-    <nav className="saltos" aria-label={L('Tipos de viaje', 'Типы поездок')}>{grupos.map(([id, t]) => <a key={id} href={'#' + id}>{t}</a>)}</nav>
-    {grupos.map(([id, t, l]) => <section key={id} id={id} className="grupo"><h2>{t}</h2><Fichas lista={l} /></section>)}</div>;
-}
-
+const llano = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 export function Preguntas() {
-  const { L } = useIdioma();
-  return <Texto titulo={L('Preguntas frecuentes', 'Частые вопросы')}>
-    {PREGUNTAS.map(([t, l]) => <section key={t[0]}><h2>{L(...t)}</h2><Lista L={L} l={l} /></section>)}
+  const { L } = useIdioma(), [q, buscar] = useState(''), b = llano(q.trim()).split(/\s+/).filter(x => x.length > 2);
+  const temas = PREGUNTAS.map(([t, l]) => [t, l.filter(x => b.every(w => llano(L(...x[0]) + ' ' + L(...x[1])).includes(w)))]).filter(([, l]) => l.length);
+  const atajos = [['como-comprar/', L('Cómo comprar y pagar', 'Как купить и оплатить')], ['cancelaciones/', L('Cambios y devoluciones', 'Изменения и возврат')], ['mi-viaje/', L('Buscar mi viaje', 'Найти поездку')], ['contacto/', L('Contacto', 'Контакты')]];
+  return <Texto titulo={L('Ayuda', 'Помощь')}>
+    <Campo texto={L('Busca tu duda', 'Поиск по вопросам')}><input type="search" value={q} placeholder={L('Por ejemplo: visa, maleta, cancelar', 'Например: виза, багаж, отмена')} onChange={e => buscar(e.target.value)} /></Campo>
+    <nav className="chips aire1" aria-label={L('Temas de ayuda', 'Разделы помощи')}>{atajos.map(([u, t]) => <a key={u} href={base + u}>{t}</a>)}</nav>
+    <div aria-live="polite">{temas.map(([t, l]) => <section key={t[0]}><h2>{L(...t)}</h2><Lista L={L} l={l} /></section>)}{!temas.length && <p className="aire">{L('No encontramos esa duda. Prueba con otra palabra o escríbenos.', 'Ничего не найдено. Попробуйте другое слово или напишите нам.')}</p>}</div>
     <p className="aire"><a className="boton" href={base + 'contacto/'}>{L('Hacer otra pregunta', 'Задать другой вопрос')}</a></p></Texto>;
 }
 
@@ -86,22 +81,25 @@ export function Nosotros() {
 }
 
 export function Contacto() {
-  const { L } = useIdioma(), { whatsapp, correo } = CONFIG, hay = whatsapp || correo, [error, ponerError] = useState('');
+  const { L } = useIdioma(), { whatsapp, correo } = CONFIG, hay = whatsapp || correo, [faltas, ponerFaltas] = useState({}), cuenta = useCuenta(), form = useRef(null);
+  useEffect(() => { const e = form.current.elements, v = new URLSearchParams(location.hash.slice(1)).get('v'); if (v) { e.codigo.value = v.slice(0, 20); e.tema.selectedIndex = 1; } }, []);
+  useEffect(() => { const e = form.current.elements.nombre; if (cuenta?.perfil.nombre && !e.value) e.value = cuenta.perfil.nombre; }, [!cuenta]);
+  useEffect(() => { form.current.querySelector('[aria-invalid=true]')?.focus(); }, [faltas]);
   const temas = [L('Quiero comprar un viaje', 'Хочу купить поездку'), L('Ya tengo una reserva', 'У меня есть бронь'), L('Cambio o devolución', 'Изменение или возврат'), L('Mis datos personales', 'Мои персональные данные'), L('Otro tema', 'Другое')];
   const enviar = e => {
-    e.preventDefault(); const d = Object.fromEntries(new FormData(e.currentTarget)), vacio = !d.nombre.trim() || !d.mensaje.trim();
-    ponerError(vacio ? L('Escribe tu nombre y tu mensaje.', 'Напишите имя и сообщение.') : ''); if (vacio) return;
+    e.preventDefault(); const d = Object.fromEntries(new FormData(e.currentTarget)), f = {};
+    if (!d.nombre.trim()) f.nombre = L('Escribe tu nombre.', 'Напишите имя.'); if (!d.mensaje.trim()) f.mensaje = L('Escribe tu mensaje.', 'Напишите сообщение.'); ponerFaltas(f); if (Object.keys(f).length) return;
     const t = encodeURIComponent([d.tema, `Nombre: ${d.nombre}`, d.codigo && `Código de viaje: ${d.codigo}`, d.mensaje].filter(Boolean).join('\n'));
     if (whatsapp) window.open(`https://wa.me/${whatsapp}?text=${t}`, '_blank', 'noopener'); else location.href = `mailto:${correo}?subject=${encodeURIComponent(d.tema)}&body=${t}`;
   };
   return <Texto titulo={L('Contacto', 'Контакты')}>
     {!hay && <p className="nota">{L('Todavía no hemos publicado un canal de atención. Este formulario se activará con el lanzamiento.', 'Канал связи ещё не опубликован. Форма заработает после запуска.')}</p>}
     {whatsapp && <p>WhatsApp: <a href={'https://wa.me/' + whatsapp}>+{whatsapp}</a></p>}{correo && <p>{L('Correo', 'Эл. почта')}: <a href={'mailto:' + correo}>{correo}</a></p>}
-    <form noValidate onSubmit={enviar}><fieldset disabled={!hay}>
+    <form ref={form} noValidate onSubmit={enviar}><fieldset disabled={!hay}>
       <Campo texto={L('Tema', 'Тема')}><select name="tema">{temas.map(t => <option key={t}>{t}</option>)}</select></Campo>
-      <div className="par"><Campo texto={L('Nombre y apellido', 'Имя и фамилия')}><input name="nombre" autoComplete="name" maxLength="100" /></Campo><Campo texto={L('Código de viaje (opcional)', 'Код поездки (необязательно)')}><input name="codigo" maxLength="20" placeholder="GTR-XXXXXX" /></Campo></div>
-      <Campo texto={L('Mensaje', 'Сообщение')}><textarea name="mensaje" rows="5" maxLength="1000" /></Campo>
-      <p className="error" role="alert">{error}</p><button className="boton">{whatsapp || !hay ? L('Escribir por WhatsApp', 'Написать в WhatsApp') : L('Escribir un correo', 'Написать письмо')}</button></fieldset></form>
+      <div className="par alto"><Campo texto={L('Nombre y apellido', 'Имя и фамилия')} falta={faltas.nombre}><input name="nombre" autoComplete="name" maxLength="100" /></Campo><Campo texto={L('Código de viaje (opcional)', 'Код поездки (необязательно)')}><input name="codigo" maxLength="20" placeholder="GTR-XXXXXX" /></Campo></div>
+      <Campo texto={L('Mensaje', 'Сообщение')} falta={faltas.mensaje}><textarea name="mensaje" rows="5" maxLength="1000" /></Campo>
+      <button className="boton">{whatsapp || !hay ? L('Escribir por WhatsApp', 'Написать в WhatsApp') : L('Escribir un correo', 'Написать письмо')}</button></fieldset></form>
     <p>{L('¿Quieres presentar un reclamo formal?', 'Хотите подать официальную жалобу?')} <a href={base + 'reclamaciones/'}>{L('Ir al Libro de reclamaciones', 'Открыть книгу жалоб')}</a></p></Texto>;
 }
 
@@ -131,7 +129,7 @@ export function Privacidad() {
     {hayPagos && <p>Si pagas con tarjeta, Culqi recibe los datos de la tarjeta y procesa el pago. A Go to Russia solo le llegan el resultado, el monto y los datos de tu reserva.</p>}
     <h2>Tus derechos</h2><p>Puedes pedir ver, corregir o borrar tus datos, u oponerte a su uso, según la Ley 29733 de Protección de Datos Personales. {CONFIG.correo ? `Escribe a ${CONFIG.correo}.` : 'El correo para hacerlo está pendiente de definir.'} Si no te respondemos, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.</p>
     <h2 id="cookies">Cookies y datos en tu navegador</h2>
-    <p>Este navegador guarda tu idioma, el último paquete que viste, lo que guardas en Mi cuenta y las solicitudes que preparas. Se borran si limpias los datos del sitio.</p>
+    <p>Este navegador guarda tu idioma, el último paquete que viste, lo que guardas en Mi cuenta y las solicitudes que preparas. Mientras llenas una reserva también recuerda lo que escribes, hasta que la envías o cierras la pestaña. Se borran si limpias los datos del sitio.</p>
     <p>{CONFIG.analitica ? 'Si nos das permiso, usamos Google Analytics para contar visitas y saber qué paquetes interesan. Google puede guardar esos datos fuera del Perú. No le enviamos tu nombre, correo ni teléfono.' : 'Hoy no usamos cookies de medición ni de publicidad.'}</p>
     <CambiarPermiso />
     <p>Las letras de esta web se cargan desde Google Fonts, que recibe tu dirección IP al hacerlo.</p></Texto>;

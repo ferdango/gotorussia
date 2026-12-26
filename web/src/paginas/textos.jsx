@@ -81,6 +81,6 @@ export function ViajesPeru() {
 export function NoExiste() {
   const { L } = useIdioma();
   return <>
-<div className="banda angosta"><h1>{L("No encontramos esta página", "Страница не найдена")}</h1><p><a className="boton" href={base + "paquetes/"}>{L("Ver paquetes", "Смотреть пакеты")}</a></p></div>
+<div className="banda angosta"><h1>{L("No encontramos esta página", "Страница не найдена")}</h1><p>{L("Quizá cambió de dirección. Desde aquí puedes seguir:", "Возможно, адрес изменился. Можно продолжить отсюда:")}</p><div className="acciones"><a className="boton" href={base + "paquetes/"}>{L("Ver paquetes", "Смотреть пакеты")}</a><a className="boton claro" href={base + "vuelos/"}>{L("Cotizar un vuelo", "Узнать цену билета")}</a><a href={base + "mi-viaje/"}>{L("Buscar mi viaje", "Найти поездку")}</a></div></div>
   </>;
 }

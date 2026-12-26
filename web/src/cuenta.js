@@ -51,11 +51,12 @@ export async function sincronizar() {
   reemplazar([...locales.filter(l => !alla.some(x => x.codigo === l.codigo)), ...nuevos]); avisar();
 }
 /** Quita de este navegador los datos de la persona, para equipos compartidos. */
-function olvidar(correo) { borrar('sesion'); borrar('cuenta'); borrar('ultimo'); reemplazar(guardadas().filter(v => !deCorreo(v, correo) && !v.estadoCuenta)); avisar(); }
+const sinBorradores = () => { try { ['reserva', 'vuelo'].forEach(k => sessionStorage.removeItem('borrador-' + k)); } catch {} };
+function olvidar(correo) { sinBorradores(); borrar('sesion'); borrar('cuenta'); borrar('ultimo'); reemplazar(guardadas().filter(v => !deCorreo(v, correo) && !v.estadoCuenta)); avisar(); }
 export async function salir() { const c = correoSesion(); try { await (await abrir()).salir(); } finally { olvidar(c); } }
 export async function borrarCuenta() {
   if (enLinea) { const c = correoSesion(); await (await abrir()).borrar(); olvidar(c); }
-  else { borrar('cuenta'); borrar('ultimo'); reemplazar([]); avisar(); }
+  else { sinBorradores(); borrar('cuenta'); borrar('ultimo'); reemplazar([]); avisar(); }
 }
 
 /** null mientras se genera la página; después { perfil, viajeros, favoritos, correo, viajes }. */

@@ -41,6 +41,7 @@ export function Idioma({ inicial, children }) {
   const [listo, setListo] = useState(false);   // true cuando ya se puede usar la fecha de hoy y lo guardado en el navegador
   useEffect(() => {
     const vale = i => (['es', 'ru'].includes(i) ? i : null);
+    if (vale(parametro('lang'))) guardar('idioma', parametro('lang'));   // sigue igual en la página siguiente
     poner(vale(parametro('lang')) || vale(sacar('idioma')) || (inicial === 'ru' || navigator.language?.startsWith('ru') ? 'ru' : 'es'));
     setListo(true);
   }, []);

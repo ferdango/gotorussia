@@ -29,6 +29,8 @@ function textoVuelo(r) {
   return [`Cotización de vuelo ${r.codigo}`, `Ruta: ${rutaVuelo(v, 'es')} (${v.tipo === 'ida' ? 'solo ida' : 'ida y vuelta'})`, `Ida: ${v.ida}`, v.regreso && `Regreso: ${v.regreso}`, `Fechas flexibles (3 días): ${v.flexible ? 'sí' : 'no'}`,
     `Pasajeros: ${[`adultos ${v.adultos}`, v.ninos && `niños ${v.ninos}`, v.bebes && `bebés ${v.bebes}`].filter(Boolean).join(', ')}`, `Nacionalidad: ${v.nacionalidad}`, `Equipaje: ${EQUIPAJES[v.equipaje].es}`];
 }
+/** Se abrió WhatsApp o el correo. No prueba que el mensaje se haya mandado. */
+export const marcarEnvio = codigo => { try { escribir(guardadas().map(r => (r.codigo === codigo ? { ...r, envio: new Date().toISOString() } : r))); } catch {} };
 export const buscarReserva = (codigo, correo) => guardadas().find(r => r.codigo === codigo.trim().toUpperCase() && r.contacto.correo === correo.trim().toLowerCase());
 export const marcarPagada = (codigo, pago) => { try { escribir(guardadas().map(r => (r.codigo === codigo ? { ...r, cobro: pago } : r))); } catch {} };
 

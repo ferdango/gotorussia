@@ -4,6 +4,7 @@ import { portada } from '../tejido.js';
 import { base, borrar, parametro, sacarJson } from '../base.js';
 import { useIdioma } from '../idioma.jsx';
 import { medir } from '../medicion.jsx';
+import { leerBorrador, quitarBorrador } from '../formulario.jsx';
 import { Campo, Fichas, Viajeros, nViajeros } from '../piezas.jsx';
 import { CiudadPeru, CiudadRusa } from './Vuelos.jsx';
 import { vueloMinimo } from '../vuelos.js';
@@ -16,6 +17,12 @@ function Portada({ tipo }) {
   return <div className="lana"><canvas ref={ref} role="img" aria-label="Ilustración tejida: Machu Picchu y una llama a la izquierda, la catedral de San Basilio a la derecha y un avión entre ambos." /></div>;
 }
 
+function Pendiente() {
+  const { L, T } = useIdioma(), [b, poner] = useState(null);
+  useEffect(() => { const d = leerBorrador('reserva'), p = d && paquete(d.id); if (p && d.f && (d.gente?.some(v => v.nombre) || d.extras?.length)) poner({ p }); }, []);
+  if (!b) return <Seguir />;
+  return <div className="seguir"><p><strong>{L('Tienes una reserva sin terminar:', 'Незавершённая заявка:')}</strong> {T(b.p.nombre)}</p><a className="boton" href={base + 'reservar/'}>{L('Continuar', 'Продолжить')}</a><button className="quitar" onClick={() => { quitarBorrador('reserva'); poner(null); }}>{L('Descartar', 'Удалить')}</button></div>;
+}
 function Seguir() {
   const { L, T, fechaLarga, personas } = useIdioma(), [u, poner] = useState(null);
   useEffect(() => { const x = sacarJson('ultimo'), p = x && paquete(x.id); if (p) poner({ p, f: problemaFecha(p, x.fecha) ? '' : x.fecha, n: nViajeros(x.viajeros) }); }, []);
@@ -26,13 +33,14 @@ function Seguir() {
 }
 
 function BuscarVuelo() {
-  const { L, listo } = useIdioma(), [tipo, ponerTipo] = useState('idavuelta');
-  return <form className="buscador" action={base + 'vuelos/'}>
+  const { L, listo } = useIdioma(), [tipo, ponerTipo] = useState('idavuelta'), [ida, ponerIda] = useState('');
+  return <form className="buscador vuelo" action={base + 'vuelos/'}>
     <fieldset className="tipos"><legend className="oculto">{L('Tipo de vuelo', 'Тип перелёта')}</legend>
       {[['idavuelta', L('Ida y vuelta', 'Туда и обратно')], ['ida', L('Solo ida', 'В одну сторону')]].map(([k, t]) => <label key={k}><input type="radio" name="tipo" value={k} checked={tipo === k} onChange={() => ponerTipo(k)} /><span>{t}</span></label>)}</fieldset>
     <Campo texto={L('Sales desde', 'Вылет из')}><CiudadPeru name="desde" /></Campo>
     <Campo texto={L('Vuelas a', 'Куда')}><CiudadRusa name="destino" /></Campo>
-    <Campo texto={L('Fecha de ida', 'Дата вылета')}><input type="date" name="ida" min={listo ? vueloMinimo() : undefined} max={listo ? fechaMaxima() : undefined} /></Campo>
+    <Campo texto={L('Fecha de ida', 'Дата вылета')}><input type="date" name="ida" value={ida} min={listo ? vueloMinimo() : undefined} max={listo ? fechaMaxima() : undefined} onChange={e => ponerIda(e.target.value)} /></Campo>
+    {tipo === 'idavuelta' && <Campo texto={L('Fecha de regreso', 'Дата возвращения')}><input type="date" name="regreso" min={ida || (listo ? vueloMinimo() : undefined)} max={listo ? fechaMaxima() : undefined} /></Campo>}
     <button className="boton">{L('Cotizar vuelo', 'Узнать цену')}</button></form>;
 }
 
@@ -68,10 +76,11 @@ export function Inicio() {
       <Portada tipo={tipo} />
     </section>
     <section className="banda" id="paquetes">
-      <Seguir />
+      <Pendiente />
       <div className="titulo"><h2 aria-live="polite">{titulo}</h2>
         <Campo texto={L('Ordenar', 'Сортировка')} className="orden"><select value={orden} onChange={e => ponerOrden(e.target.value)}><option value="precio">{L('Menor precio', 'Сначала дешевле')}</option><option value="corto">{L('Más cortos', 'Сначала короче')}</option><option value="largo">{L('Más largos', 'Сначала длиннее')}</option></select></Campo></div>
       <p className="suave">{nota}</p>
+      {f && !libres.length && <p><button className="boton claro" onClick={() => ponerFecha('')}>{L('Ver los paquetes sin fecha', 'Показать без даты')}</button></p>}
       <Fichas lista={libres} fecha={libres.length ? f : ''} extra={`?viajeros=${n}${f && libres.length ? '&fecha=' + f : ''}`} />
     </section>
     <InicioTextos ir={t => { ponerTipo(t); bajar(); }} />

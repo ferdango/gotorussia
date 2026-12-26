@@ -5,6 +5,8 @@ import { useIdioma } from '../idioma.jsx';
 import { Seguridad } from './Seguridad.jsx';
 import { Campo, Fichas } from '../piezas.jsx';
 import { borrarCuenta, cambiarCuenta, enLinea, salir, sincronizar, useCuenta } from '../cuenta.js';
+import { avisar as avisoFlotante } from '../aviso.jsx';
+import { Nacionalidades } from '../formulario.jsx';
 import { rutaVuelo } from '../reservas.js';
 
 function SinSesion({ vencida }) {
@@ -19,7 +21,7 @@ function SinSesion({ vencida }) {
 function Viajes({ viajes }) {
   const { L, T, usd, fechaLarga, idioma } = useIdioma();
   const estados = { guardada: L('Guardada', 'Сохранена'), revision: L('La estamos revisando', 'На рассмотрении'), confirmada: L('Confirmada', 'Подтверждена'), pagada: L('Pagada', 'Оплачена'), cancelada: L('Cancelada', 'Отменена') };
-  const estado = r => (r.estadoCuenta && r.estadoCuenta !== 'guardada' ? estados[r.estadoCuenta] : r.cobro ? L('Pago recibido', 'Оплата получена') : r.estado === 'prueba' ? L('Prueba, no enviada', 'Тест, не отправлено') : L('Preparada', 'Подготовлена'));
+  const estado = r => (r.estadoCuenta && r.estadoCuenta !== 'guardada' ? estados[r.estadoCuenta] : r.cobro ? L('Pago recibido', 'Оплата получена') : r.estado === 'prueba' ? L('Prueba, no enviada', 'Тест, не отправлено') : r.envio ? L('Envío abierto', 'Отправка начата') : L('Falta enviarla', 'Не отправлена'));
   if (!viajes.length) return <><p>{L('Aquí verás tus reservas y cotizaciones de vuelos.', 'Здесь появятся ваши заявки на поездки и билеты.')}</p><div className="acciones"><a className="boton" href={base + 'paquetes/'}>{L('Ver paquetes', 'Смотреть пакеты')}</a><a className="boton claro" href={base + 'vuelos/'}>{L('Cotizar un vuelo', 'Узнать цену билета')}</a></div></>;
   return <ul className="viajes">{[...viajes].reverse().map(r => { const p = paquete(r.paquete); if (!r.vuelo && !p) return null;
     return <li key={r.codigo}><div><h3>{r.vuelo ? rutaVuelo(r.vuelo, idioma) : T(p.nombre)}</h3><p>{r.vuelo ? L('Solo vuelo', 'Только перелёт') : usd(r.total)} · {fechaLarga(r.fecha)}{(r.vuelo?.regreso || r.hasta) && ` – ${fechaLarga(r.vuelo?.regreso || r.hasta)}`}</p><p className="suave">{r.codigo}</p></div>
@@ -31,9 +33,9 @@ function Personas({ viajeros, hacer }) {
   const sumar = e => { e.preventDefault(); if (n.trim().length < 3 || p.trim().length < 2) return ponerError(L('Escribe el nombre completo y la nacionalidad.', 'Укажите полное имя и гражданство.')); ponerError('');
     hacer(() => cambiarCuenta(c => ({ viajeros: [...c.viajeros, { nombre: n.trim(), nacionalidad: p.trim() }] }))); ponerN(''); ponerP(''); };
   return <><p>{L('Guarda a quienes viajan contigo y no vuelvas a escribir sus datos al reservar. No guardamos números de pasaporte.', 'Сохраните попутчиков, чтобы не вводить их данные снова. Номера паспортов мы не храним.')}</p>
-    {viajeros.length > 0 && <ul className="viajes">{viajeros.map((v, i) => <li key={i + v.nombre}><div><h3>{v.nombre}</h3><p>{v.nacionalidad}</p></div><button className="quitar" aria-label={`${L('Quitar a', 'Удалить:')} ${v.nombre}`} onClick={() => hacer(() => cambiarCuenta(c => ({ viajeros: c.viajeros.filter((_, k) => k !== i) })))}>{L('Quitar', 'Удалить')}</button></li>)}</ul>}
+    {viajeros.length > 0 && <ul className="viajes">{viajeros.map((v, i) => <li key={i + v.nombre}><div><h3>{v.nombre}</h3><p>{v.nacionalidad}</p></div><button className="quitar" aria-label={`${L('Quitar a', 'Удалить:')} ${v.nombre}`} onClick={() => { hacer(() => cambiarCuenta(c => ({ viajeros: c.viajeros.filter((_, k) => k !== i) }))); avisoFlotante({ texto: `${v.nombre}: ${L('viajero quitado.', 'удалено.')}`, accion: L('Deshacer', 'Вернуть'), alPulsar: () => hacer(() => cambiarCuenta(c => ({ viajeros: [...c.viajeros.slice(0, i), v, ...c.viajeros.slice(i)] }))) }); }}>{L('Quitar', 'Удалить')}</button></li>)}</ul>}
     {viajeros.length < 20 && <form noValidate onSubmit={sumar}><h3>{L('Agregar viajero', 'Добавить путешественника')}</h3><div className="par"><Campo texto={L('Nombre como en el pasaporte', 'Имя как в паспорте')}><input value={n} maxLength="100" onChange={e => ponerN(e.target.value)} /></Campo>
-      <Campo texto={L('Nacionalidad', 'Гражданство')}><input value={p} maxLength="60" onChange={e => ponerP(e.target.value)} /></Campo></div><p className="error" role="alert">{error}</p><button className="boton">{L('Agregar', 'Добавить')}</button></form>}</>;
+      <Campo texto={L('Nacionalidad', 'Гражданство')}><input value={p} list="nacionalidades" autoComplete="off" maxLength="60" onChange={e => ponerP(e.target.value)} /></Campo></div><p className="error" role="alert">{error}</p><button className="boton">{L('Agregar', 'Добавить')}</button></form>}<Nacionalidades /></>;
 }
 
 function Datos({ c, hacer, listo, avisar }) {
@@ -43,8 +45,8 @@ function Datos({ c, hacer, listo, avisar }) {
     <form noValidate onSubmit={guardar} onChange={() => avisar(false)}><div className="par"><Campo texto={L('Nombre y apellido', 'Имя и фамилия')}><input name="nombre" defaultValue={p.nombre} autoComplete="name" maxLength="100" /></Campo>
       <Campo texto={L('Correo', 'Эл. почта')}>{c.correo ? <input value={c.correo} readOnly /> : <input name="correo" type="email" defaultValue={p.correo} autoComplete="email" maxLength="50" />}</Campo></div>
       <div className="par"><Campo texto={L('Teléfono o WhatsApp', 'Телефон или WhatsApp')}><input name="telefono" type="tel" defaultValue={p.telefono} autoComplete="tel" maxLength="30" placeholder="+51" /></Campo>
-        <Campo texto={L('Nacionalidad', 'Гражданство')}><input name="nacionalidad" defaultValue={p.nacionalidad} maxLength="60" /></Campo></div>
-      <div className="acciones"><button className="boton">{L('Guardar mis datos', 'Сохранить')}</button><span role="status">{listo && L('Guardado.', 'Сохранено.')}</span></div></form>
+        <Campo texto={L('Nacionalidad', 'Гражданство')}><input list="nacionalidades" name="nacionalidad" defaultValue={p.nacionalidad} maxLength="60" /></Campo></div>
+      <Nacionalidades /><div className="acciones"><button className="boton">{L('Guardar mis datos', 'Сохранить')}</button><span role="status">{listo && L('Guardado.', 'Сохранено.')}</span></div></form>
     {!enLinea && <><h3 className="aire">{L('Borrar mis datos de este navegador', 'Удалить данные из этого браузера')}</h3>
       <p>{L('Se borran tus datos, favoritos, viajeros y las solicitudes guardadas aquí. No se puede deshacer.', 'Удалятся ваши данные, избранное, путешественники и сохранённые здесь заявки. Отменить нельзя.')}</p>
       {seguro ? <div className="acciones"><button className="boton" onClick={() => hacer(borrarCuenta)}>{L('Sí, borrar todo', 'Да, удалить всё')}</button><button className="boton claro" onClick={() => asegurar(false)}>{L('No, conservar', 'Нет, оставить')}</button></div>

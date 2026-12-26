@@ -55,6 +55,6 @@ export function Pagar() {
         {estado === 'simular' ? <div className="simulador"><strong>Pago simulado, sin dinero real</strong><div className="acciones">
           <button className="boton" onClick={() => conToken('sim_aprobar')}>Aprobar</button><button className="boton" onClick={() => conToken('sim_banco')}>Pedir verificación</button><button className="boton claro" onClick={() => conToken('sim_rechazar')}>Rechazar</button></div></div>
         : <button className="boton grande" disabled={estado !== 'inicio'} onClick={abrir}>{estado === 'cobrando' ? L('Procesando el pago…', 'Обрабатываем оплату…') : estado === 'abriendo' ? L('Abriendo…', 'Открываем…') : L('Pagar con tarjeta', 'Оплатить картой')}</button>}
-        <p className="suave" style={{ marginTop: 14 }}>{L('Los datos de tu tarjeta van directo a Culqi, la empresa que procesa el pago. Nosotros no los vemos.', 'Данные карты получает Culqi, компания, обрабатывающая платёж. Мы их не видим.')}</p></>}
+        <p className="suave" style={{ marginTop: 14 }}>{L('Los datos de tu tarjeta van directo a Culqi, la empresa que procesa el pago. Nosotros no los vemos.', 'Данные карты получает Culqi, компания, обрабатывающая платёж. Мы их не видим.')}</p>{d.reserva && <p><a href={`${base}mi-viaje/#v=${d.codigo}`}>{L('Volver a mi viaje sin pagar', 'Вернуться к поездке без оплаты')}</a></p>}</>}
     </div></div>;
 }
