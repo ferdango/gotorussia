@@ -1,6 +1,6 @@
 // Cuenta del cliente. Sin CONFIG.cuentas funciona solo en este navegador; con Supabase configurado se entra con un código por correo y se guarda en línea.
 import { useEffect, useState } from 'react';
-import { CUENTAS, borrar, guardar, sacar, sacarJson } from './base.js';
+import { CUENTAS, borrar, borrarRastro, guardar, sacar, sacarJson } from './base.js';
 import { guardadas, reemplazar } from './reservas.js';
 
 export const enLinea = !!(CUENTAS.url && CUENTAS.llavePublica), simulada = CUENTAS.url === 'simulada';
@@ -52,11 +52,11 @@ export async function sincronizar() {
 }
 /** Quita de este navegador los datos de la persona, para equipos compartidos. */
 const sinBorradores = () => { try { ['reserva', 'vuelo'].forEach(k => sessionStorage.removeItem('borrador-' + k)); } catch {} };
-function olvidar(correo) { sinBorradores(); borrar('sesion'); borrar('cuenta'); borrar('ultimo'); reemplazar(guardadas().filter(v => !deCorreo(v, correo) && !v.estadoCuenta)); avisar(); }
+function olvidar(correo) { sinBorradores(); borrar('sesion'); borrar('cuenta'); borrarRastro(); reemplazar(guardadas().filter(v => !deCorreo(v, correo) && !v.estadoCuenta)); avisar(); }
 export async function salir() { const c = correoSesion(); try { await (await abrir()).salir(); } finally { olvidar(c); } }
 export async function borrarCuenta() {
   if (enLinea) { const c = correoSesion(); await (await abrir()).borrar(); olvidar(c); }
-  else { sinBorradores(); borrar('cuenta'); borrar('ultimo'); reemplazar([]); avisar(); }
+  else { sinBorradores(); borrar('cuenta'); borrarRastro(); reemplazar([]); avisar(); }
 }
 
 /** null mientras se genera la página; después { perfil, viajeros, favoritos, correo, viajes }. */

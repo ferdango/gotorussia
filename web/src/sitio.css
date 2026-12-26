@@ -106,9 +106,9 @@ table{width:100%;border-collapse:collapse;margin:0 0 18px}th,td{text-align:left;
 .ficha .separa{font-size:14px;color:var(--suave);margin:8px 0 0}
 .partes{background:#fff;border-radius:7px;padding:12px 14px;margin:0 0 14px}.partes p{margin:0 0 4px;font-weight:500}.partes .linea{padding:4px 0;font-size:15px}
 .meses{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px;margin-bottom:12px}
-.meses button{font:inherit;color:inherit;text-align:left;background:#f6f3f8;border:2px solid transparent;border-radius:7px;padding:9px 12px;min-height:62px;cursor:pointer}
+.meses :is(button,a){display:block;text-decoration:none;font:inherit;color:inherit;text-align:left;background:#f6f3f8;border:2px solid transparent;border-radius:7px;padding:9px 12px;min-height:62px;cursor:pointer}
 .meses span{display:block;font-size:14px}.meses b{font-variant-numeric:tabular-nums}.meses .alta{background:#ffe3a1}
-.meses button:not(:disabled):hover,.meses [aria-pressed=true]{border-color:var(--tinta)}.meses :disabled{cursor:default;color:var(--suave)}.meses :disabled b{font-weight:400;font-size:14px}
+.meses :is(button,a):not(:disabled):hover,.meses [aria-pressed=true]{border-color:var(--tinta)}.meses :disabled{cursor:default;color:var(--suave)}.meses :disabled b{font-weight:400;font-size:14px}
 .seguir{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;background:#f6f3f8;border-radius:10px;padding:14px 18px;margin-bottom:34px}.seguir p{margin:0;flex:1 1 260px}
 .quitar{font:inherit;background:none;border:0;color:var(--azul);text-decoration:underline;min-height:44px;cursor:pointer}
 .permiso{position:fixed;inset:auto 16px 16px auto;width:min(430px,calc(100vw - 32px));background:#fff;border:2px solid var(--tinta);border-radius:10px;padding:18px;z-index:5}.permiso p{font-size:15px}.permiso .boton{flex:1}
@@ -144,7 +144,7 @@ fieldset:focus{outline:0}
 .usar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}.usar button{font:500 15px "Golos Text",sans-serif;min-height:44px;padding:0 14px;background:#eef1fd;color:var(--tinta);border:1.5px solid var(--azul);border-radius:7px;cursor:pointer}
 .acciones{align-items:center}.entrar{padding:0;margin:0}
 @media(max-width:800px){.cuenta{grid-template-columns:minmax(0,1fr)}.cuenta nav{grid-template-columns:1fr 1fr}.cuenta nav a{background:#f6f3f8}}
-.acceso>*{max-width:520px}.acceso{padding-inline:max(16px,calc((100vw - 520px)/2))}.banda .acceso{padding:0}.acceso .boton.grande{width:100%}.acceso h1:focus{outline:0}
+.acceso>*{max-width:520px}.acceso .boton.grande{width:100%}.acceso h1:focus{outline:0}
 .clave{position:relative}.clave input{padding-right:92px!important}.clave button{position:absolute;right:4px;top:4px;height:40px;padding:0 12px;border:0;border-radius:5px;background:#f1edf5;font:500 14px "Golos Text",sans-serif;color:var(--tinta);cursor:pointer}
 .campo>label>span{display:block;font-size:14px;font-weight:500;margin-bottom:4px}.campo>p{font-size:15px;margin:6px 0 0}.alto{align-items:start}.quitar:disabled{color:var(--suave);text-decoration:none;cursor:default}
 .campo>label{display:block}.falta{color:var(--rojo2);font-weight:500}.alto{align-items:start}
@@ -179,3 +179,30 @@ main:has(.barra)~.pie{padding-bottom:110px}main:has(.barra)~.flotante{bottom:90p
 @media(max-width:620px){.cab{gap:8px 10px}.entrada{margin-left:auto;padding:0 10px;font-size:15px;min-height:40px}.entrada+.idioma{margin-left:0}.entrada+.idioma button{min-width:36px;height:40px}.cab .logo{font-size:17px;gap:7px}.cab .logo svg{width:25px;height:25px}}
 @media(max-width:385px){.cab{column-gap:6px}.cab .logo{font-size:15px;gap:5px}.cab .logo svg{width:21px;height:21px}.entrada{padding:0 8px;font-size:14px}.entrada+.idioma button{min-width:32px;padding:0 6px}.cab nav{gap:0 5px}.cab nav a{font-size:14px;letter-spacing:-.01em}}
 @media(min-width:621px) and (max-width:900px){.cab nav{order:3;width:100%;margin:0}.entrada{margin-left:auto}}
+.accesoDos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.accesoDos .acceso{padding:36px 40px 26px}.accesoDos aside{background:var(--rosa);display:flex;flex-direction:column}.accesoDos aside svg,.accesoDos aside canvas,.accesoDos aside img{display:block;width:100%;height:auto}.accesoDos aside .h3{font-weight:700;font-size:19px;margin:24px 26px 8px}.accesoDos aside ul{margin:0 26px 26px;padding-left:20px}.accesoDos aside li{margin-bottom:9px}.accesoDos aside li::marker{color:var(--rojo)}
+.accesoDos.suelto{max-width:920px;margin:clamp(24px,5vw,56px) auto;border:1.5px solid var(--linea);border-radius:12px;overflow:hidden}.accesoDos h1,.accesoDos h2{font-size:clamp(25px,3vw,34px);margin-bottom:14px}.accesoDos :is(h1,h2):focus{outline:0}
+.ventana{width:min(920px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:12px;color:var(--tinta);overflow:auto;overscroll-behavior:contain}.ventana::backdrop{background:rgb(27 16 48/.62)}.ventana aside{min-height:100%}html:has(.ventana[open]){overflow:hidden}
+.ventana>.cerrar{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;border-radius:7px;background:none;color:var(--tinta);font-size:28px;line-height:1;cursor:pointer;z-index:1}.ventana>.cerrar:hover{background:#f1edf5}.ventana h2{padding-right:30px}
+.redes{display:grid;gap:10px}.redes button{display:flex;align-items:center;justify-content:center;gap:12px;min-height:50px;border:1.5px solid #85799a;border-radius:7px;background:#fff;color:var(--tinta);font:500 16px "Golos Text",sans-serif;cursor:pointer}.redes button:hover{background:#f6f3f8}.redes svg{width:21px;height:21px;flex:none}
+.oseparador{display:flex;align-items:center;gap:14px;margin:18px 0 12px;color:var(--suave)}.oseparador:before,.oseparador:after{content:"";flex:1;border-top:1px solid var(--linea)}
+.miCorreo{display:flex;flex-wrap:wrap;gap:0 12px;align-items:center;overflow-wrap:anywhere}
+@media(max-width:800px){.accesoDos{grid-template-columns:minmax(0,1fr)}.accesoDos aside{display:none}.accesoDos.suelto{border:0;margin:0 auto;max-width:560px}.accesoDos .acceso{padding:28px max(16px,4vw) 22px}}
+@media(max-width:620px){.ventana{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0}}
+.accesoDos .quitar{padding:0;text-align:left}
+
+/* Descubrir viajes */
+.beneficios{list-style:none;margin:0;padding:20px var(--gut);display:grid;grid-template-columns:repeat(4,1fr);gap:14px 30px;border-bottom:1.5px solid var(--linea)}.beneficios b,.beneficios span{display:block}.beneficios span{font-size:15px;color:var(--suave);line-height:1.4}
+.banda.corta{padding-top:0}
+.tira{display:grid!important;grid-auto-flow:column;grid-template-columns:none!important;grid-auto-columns:minmax(255px,1fr);gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 14px;margin-inline:-4px}.tira>*{scroll-snap-align:start}
+.destinos{grid-auto-columns:minmax(170px,1fr)}.destinos a{color:inherit;text-decoration:none;display:flex;flex-direction:column}.destinos canvas{width:100%;height:auto;border-radius:10px;margin-bottom:10px}.destinos b{line-height:1.3}.destinos a:hover b{text-decoration:underline;text-underline-offset:4px}.destinos span{font-size:15px;color:var(--suave)}
+.contador{display:flex;align-items:center;justify-content:space-between;height:48px;border:1.5px solid #85799a;border-radius:7px;background:#fff}.contador button{width:46px;height:44px;border:0;background:none;color:var(--rojo2);font:700 24px/1 "Golos Text",sans-serif;cursor:pointer;border-radius:6px}.contador button:hover:not(:disabled){background:#f1edf5}.contador button:disabled{color:#a79db3;cursor:default}.contador output{font-weight:700;font-variant-numeric:tabular-nums}
+.etiquetas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px!important}.etiquetas span{background:#ffe3a1;border-radius:5px;padding:3px 9px;font-size:14px;font-weight:500}.ficha .paraN{margin:0;font-size:15px}
+.verFiltros{display:none}.filtros{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.saltos{position:sticky;top:0;z-index:3;display:flex;gap:4px 26px;padding:0 var(--gut);background:#fff;border-bottom:1.5px solid var(--linea);overflow-x:auto;scrollbar-width:none}.saltos a{flex:none;color:var(--tinta);font-weight:500;text-decoration:none;padding:14px 0;border-bottom:3px solid transparent}.saltos a:hover{border-color:var(--rojo)}.detalle [id]{scroll-margin-top:70px}.detalle .resumen{top:72px}
+@media(max-width:900px){.beneficios{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.filtros:not(.abierto){display:none}.verFiltros{display:flex;width:100%;justify-content:center;margin-bottom:14px}.filtros>:last-child{grid-column:auto}.beneficios{gap:14px 18px}.beneficios b{font-size:15px;line-height:1.3}.beneficios span{font-size:14px}.meses{grid-template-columns:repeat(3,1fr)}.meses :is(button,a){padding:8px 9px;font-size:15px}.meses span{font-size:13px}
+#paquetes .rejilla{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:84%;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-16px;padding:0 16px 12px;scroll-padding-inline:16px}#paquetes .rejilla>*{scroll-snap-align:start}#paquetes .rejilla>:only-child{width:calc(100vw - 32px)}.tira{grid-auto-columns:80%}.destinos{grid-auto-columns:44%}.saltos{gap:4px 20px}.saltos a{font-size:15px}}
+@media print{.saltos,.beneficios{display:none}}
+@media(min-width:621px){.tira{grid-auto-columns:290px}.tira.destinos{grid-auto-columns:minmax(142px,1fr);gap:16px}.cuando .meses{grid-template-columns:repeat(6,1fr)}}
+.cuando h3{margin-top:26px}
+@media(max-width:620px){.azul .tres{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:78%;gap:22px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px}.azul .tres>*{scroll-snap-align:start}.banda{padding-block:34px}}

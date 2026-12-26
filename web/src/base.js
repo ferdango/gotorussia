@@ -17,4 +17,6 @@ export const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} 
 export const sacar = k => { try { return localStorage.getItem(k); } catch { return null; } };
 export const sacarJson = k => { try { return JSON.parse(sacar(k)); } catch { return null; } };
 export const borrar = k => { try { localStorage.removeItem(k); } catch {} };
+/** Lo que queda de navegar: se borra al salir de la cuenta. */
+export const borrarRastro = () => ['ultimo', 'vistos', 'busqueda'].forEach(borrar);
 export const parametro = k => new URLSearchParams(location.search).get(k);

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { PAQUETES, TIPOS, cotizar, fechaMaxima, fechaMinima, paquete, problemaFecha } from '../catalogo.js';
 import { portada } from '../tejido.js';
-import { base, borrar, parametro, sacarJson } from '../base.js';
+import { base, borrar, guardar, parametro, sacarJson } from '../base.js';
 import { useIdioma } from '../idioma.jsx';
 import { medir } from '../medicion.jsx';
 import { leerBorrador, quitarBorrador } from '../formulario.jsx';
 import { Campo, Fichas, Viajeros, nViajeros } from '../piezas.jsx';
 import { CiudadPeru, CiudadRusa } from './Vuelos.jsx';
 import { vueloMinimo } from '../vuelos.js';
+import { Beneficios, Cuando, Destinos, Vistos } from '../secciones.jsx';
 import { InicioTextos } from './InicioTextos.jsx';
 
 function Portada({ tipo }) {
@@ -47,7 +48,11 @@ function BuscarVuelo() {
 export function Inicio() {
   const { L, listo, fechaLarga, motivo, tipo: nombreTipo } = useIdioma();
   const [tipo, ponerTipo] = useState('idavuelta'), [desde, ponerDesde] = useState('LIM'), [f, ponerFecha] = useState(''), [n, ponerN] = useState(2), [orden, ponerOrden] = useState('precio'), [solo, ponerSolo] = useState(false);
-  useEffect(() => { const t = parametro('tipo'); if (TIPOS[t]) ponerTipo(t); if (parametro('origen') === 'MOW') ponerDesde('MOW'); }, []);
+  // Se recuerda la última búsqueda; lo que pida la dirección manda.
+  useEffect(() => {
+    const b = sacarJson('busqueda') || {}, t = parametro('tipo') || b.tipo; if (TIPOS[t]) ponerTipo(t);
+    if ((parametro('origen') || b.desde) === 'MOW') ponerDesde('MOW'); if (b.f >= fechaMinima() && b.f <= fechaMaxima()) ponerFecha(b.f); if (b.n) ponerN(nViajeros(b.n));
+  }, []);
   const origen = tipo === 'ida' ? 'LIM' : tipo === 'vuelta' ? 'MOW' : desde;
   const todos = PAQUETES.filter(p => p.tipo === tipo && p.origen === origen);
   const libres = f ? todos.filter(p => !problemaFecha(p, f)) : [...todos];
@@ -59,7 +64,7 @@ export function Inicio() {
   const nota = [!f ? L('Precio por persona en habitación doble, con vuelo.', 'Цена за человека в двухместном номере, с перелётом.')
     : libres.length > 0 && L(`Precio por persona para salir el ${fechaLarga(f)}, con vuelo.`, `Цена за человека с перелётом, вылет ${fechaLarga(f)}.`), fuera && motivo(fuera, f)].filter(Boolean).join(' ');
   const bajar = () => document.getElementById('paquetes').scrollIntoView();
-  const buscar = e => { e.preventDefault(); bajar(); medir('buscar_viaje', { tipo, origen, mes_salida: f.slice(0, 7) || 'sin fecha', viajeros: n }); };
+  const buscar = e => { e.preventDefault(); guardar('busqueda', JSON.stringify({ tipo, desde: origen, f, n })); bajar(); medir('buscar_viaje', { tipo, origen, mes_salida: f.slice(0, 7) || 'sin fecha', viajeros: n }); };
   return <>
     <section className="portada">
       <div className="intro"><h1>{L('Viaja entre Perú y Rusia', 'Путешествия между Перу и Россией')}</h1>
@@ -70,19 +75,23 @@ export function Inicio() {
           {Object.keys(TIPOS).map(t => <label key={t}><input type="radio" name="tipo" checked={tipo === t} onChange={() => ponerTipo(t)} /><span>{nombreTipo(t)}</span></label>)}</fieldset>
         <Campo texto={L('Sales desde', 'Вылет из')}><select value={origen} disabled={tipo !== 'idavuelta'} onChange={e => ponerDesde(e.target.value)}><option value="LIM">{L('Lima', 'Лима')}</option><option value="MOW">{L('Moscú', 'Москва')}</option></select></Campo>
         <Campo texto={L('Fecha de salida', 'Дата вылета')}><input type="date" value={f} min={listo ? fechaMinima() : undefined} max={listo ? fechaMaxima() : undefined} onChange={e => ponerFecha(e.target.value)} /></Campo>
-        <Campo texto={L('Viajeros', 'Путешественники')} className="corto"><Viajeros valor={n} alCambiar={ponerN} /></Campo>
+        <Campo grupo texto={L('Viajeros', 'Путешественники')} className="corto"><Viajeros valor={n} alCambiar={ponerN} /></Campo>
         <button className="boton">{L('Ver paquetes', 'Показать пакеты')}</button>
       </form>}
       <Portada tipo={tipo} />
     </section>
+    <Beneficios />
     <section className="banda" id="paquetes">
       <Pendiente />
       <div className="titulo"><h2 aria-live="polite">{titulo}</h2>
         <Campo texto={L('Ordenar', 'Сортировка')} className="orden"><select value={orden} onChange={e => ponerOrden(e.target.value)}><option value="precio">{L('Menor precio', 'Сначала дешевле')}</option><option value="corto">{L('Más cortos', 'Сначала короче')}</option><option value="largo">{L('Más largos', 'Сначала длиннее')}</option></select></Campo></div>
       <p className="suave">{nota}</p>
       {f && !libres.length && <p><button className="boton claro" onClick={() => ponerFecha('')}>{L('Ver los paquetes sin fecha', 'Показать без даты')}</button></p>}
-      <Fichas lista={libres} fecha={libres.length ? f : ''} extra={`?viajeros=${n}${f && libres.length ? '&fecha=' + f : ''}`} />
+      <Fichas n={n} lista={libres} fecha={libres.length ? f : ''} extra={`?viajeros=${n}${f && libres.length ? '&fecha=' + f : ''}`} />
     </section>
+    <Vistos />
+    <Destinos />
+    <Cuando lista={todos} ruta={tipo === 'idavuelta' ? (origen === 'LIM' ? 'lima' : 'moscu') : tipo} titulo={titulo} />
     <InicioTextos ir={t => { ponerTipo(t); bajar(); }} />
   </>;
 }

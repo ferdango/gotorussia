@@ -6,7 +6,7 @@ import { Inicio } from './paginas/Inicio.jsx';
 import { Paquete } from './paginas/Paquete.jsx';
 import { Reservar } from './paginas/Reservar.jsx';
 import { MiViaje } from './paginas/MiViaje.jsx';
-import { Ingresar, Recuperar, Registro } from './paginas/Acceso.jsx';
+import { Ingresar, Recuperar, Registro, VentanaAcceso } from './paginas/Acceso.jsx';
 import { enLinea, useCuenta } from './cuenta.js';
 import { MiCuenta } from './paginas/MiCuenta.jsx';
 import { Pagar } from './paginas/Pagar.jsx';
@@ -51,5 +51,5 @@ function Pie() {
 /** ruta: '' | 'reservar' | 'paquete/dos-capitales' ... */
 export function App({ ruta, idioma }) {
   const id = ruta.startsWith('paquete/') && ruta.slice(8), P = PAGINAS[ruta] || NoExiste;
-  return <Idioma inicial={idioma}><Cabecera ruta={ruta} /><main id="contenido">{id ? <Paquete id={id} /> : <P />}</main><Pie /><Aviso /><Permiso /></Idioma>;
+  return <Idioma inicial={idioma}><Cabecera ruta={ruta} /><main id="contenido">{id ? <Paquete id={id} /> : <P />}</main><Pie /><Aviso /><VentanaAcceso ruta={ruta} /><Permiso /></Idioma>;
 }

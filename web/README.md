@@ -37,4 +37,6 @@ Sin configurar, la cuenta vive solo en el navegador del cliente. Para que entre 
 
 El equipo cambia el estado de cada viaje en la tabla `viajes`: `guardada`, `revision`, `confirmada`, `pagada` o `cancelada`.
 
+Google y Facebook aparecen en la ventana de ingreso solo como muestra (`REDES` en `src/paginas/Acceso.jsx`). Al conectar las cuentas se ocultan hasta darlos de alta en Supabase y programar su ingreso.
+
 Para probar sin Supabase: `VITE_CUENTAS_URL=simulada VITE_CUENTAS_LLAVE=x npm run construir` (código 123456).

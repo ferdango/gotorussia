@@ -29,15 +29,26 @@ export function Favorito({ p, cuenta, conTexto }) {
     <svg viewBox="0 0 11 10" aria-hidden="true"><path d="M1 1h1V0h2v1h1v1h1V1h1V0h2v1h1v1h1v3h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V2h1z" /></svg>{conTexto && (si ? L('Guardado en favoritos', 'В избранном') : L('Guardar en favoritos', 'В избранное'))}</button>;
 }
 
-export function Fichas({ lista, fecha: fija = '', fechaDe, extra = '' }) {
-  const { L, T, usd, ruta } = useIdioma(), cuenta = useCuenta();
-  return <div className="rejilla">{lista.map(p => {
-    const fecha = fechaDe ? fechaDe(p) : fija, cola = fechaDe && fecha ? '?fecha=' + fecha : extra, v = cotizar(p, { fecha, viajeros: 2 }).porPersona;
+/** Datos que ayudan a elegir. Solo los que salen del catálogo. */
+function Etiquetas({ p, barato }) {
+  const { L, mes } = useIdioma();
+  const l = [barato && L('El más económico', 'Самый доступный'), p.maletas && L('Dos maletas incluidas', 'Два места багажа'), p.meses && L(`Solo de ${mes(p.meses[0])} a ${mes(p.meses.at(-1))}`, `Сезон: ${mes(p.meses[0])} — ${mes(p.meses.at(-1))}`)].filter(Boolean);
+  return l.length > 0 && <p className="etiquetas">{l.map(x => <span key={x}>{x}</span>)}</p>;
+}
+
+/** tira = en una sola fila que se desliza. n = viajeros, para mostrar también el total. */
+export function Fichas({ lista, fecha: fija = '', fechaDe, extra = '', tira, n }) {
+  const { L, T, usd, ruta, personas } = useIdioma(), cuenta = useCuenta();
+  const base2 = p => cotizar(p, { fecha: fechaDe ? fechaDe(p) : fija, viajeros: 2 }).porPersona, menor = !tira && lista.length > 2 ? Math.min(...lista.map(base2)) : 0;
+  return <div className={tira ? 'rejilla tira' : 'rejilla'}>{lista.map(p => {
+    const fecha = fechaDe ? fechaDe(p) : fija, cola = fechaDe && fecha ? `?fecha=${fecha}${n ? '&viajeros=' + n : ''}` : extra, v = cotizar(p, { fecha, viajeros: 2 }).porPersona;
     return <div className="caja" key={p.id}><a className="ficha" href={`${base}paquete/${p.id}/${cola}`}><Escena nombre={p.escena} /><div>
+      <Etiquetas p={p} barato={menor > 0 && v === menor} />
       <h3>{T(p.nombre)}</h3>
       <p className="meta">{ruta(p)} · <Duracion p={p} /></p>
       <p>{T(p.corto)}</p>
       <p className="precio"><b>{usd(v)}</b><span>{fecha ? L('por persona', 'за человека') : L('por persona, desde', 'за человека, от')}</span></p>
+      {n > 0 && <p className="paraN">{L('Total', 'Итого')} {personas(n)}: <b>{usd(cotizar(p, { fecha, viajeros: n }).total)}</b></p>}
       <p className="separa">{L(`Separas con ${usd(v * CONFIG.anticipo)} (${CONFIG.anticipo * 100} %) y pagas el resto ${CONFIG.saldoDias} días antes de salir.`, `Бронь — ${usd(v * CONFIG.anticipo)} (${CONFIG.anticipo * 100} %), остаток за ${CONFIG.saldoDias} дней до вылета.`)}</p>
     </div></a><Favorito p={p} cuenta={cuenta} /></div>;
   })}</div>;
@@ -59,9 +70,15 @@ export function Partes({ c, fecha }) {
 }
 
 /** Con falta, el mensaje queda junto al campo y unido a él para lectores de pantalla. */
-export function Campo({ texto, className = '', falta, children }) {
+export function Campo({ texto, className = '', falta, grupo, children }) {
   const id = useId();
+  if (grupo) return <div className={'campo ' + className} role="group" aria-labelledby={id}><span id={id}>{texto}</span>{children}</div>;
   return <div className={'campo ' + className}><label><span>{texto}</span>{falta ? cloneElement(children, { 'aria-invalid': true, 'aria-describedby': id }) : children}</label>{falta && <p className="falta" id={id}>{falta}</p>}</div>;
 }
-export const Viajeros = ({ valor, alCambiar, ...r }) => <select value={valor} onChange={e => alCambiar(+e.target.value)} {...r}>{Array.from({ length: CONFIG.maxViajeros }, (_, i) => <option key={i}>{i + 1}</option>)}</select>;
+/** Va dentro de <Campo grupo>. */
+export function Viajeros({ valor, alCambiar }) {
+  const { L } = useIdioma();
+  return <div className="contador"><button type="button" aria-label={L('Quitar un viajero', 'Убрать путешественника')} disabled={valor <= 1} onClick={() => alCambiar(valor - 1)}>−</button><output aria-live="polite">{valor}</output>
+    <button type="button" aria-label={L('Agregar un viajero', 'Добавить путешественника')} disabled={valor >= CONFIG.maxViajeros} onClick={() => alCambiar(valor + 1)}>+</button></div>;
+}
 export const nViajeros = v => Math.min(Math.max(parseInt(v) || 2, 1), CONFIG.maxViajeros);

@@ -65,7 +65,7 @@ export function Reservar() {
       {paso === 0 && <><fieldset><legend className="oculto">{L('Tu viaje', 'Поездка')}</legend>
         <Campo texto={L('Paquete', 'Пакет')}><select value={p.id} onChange={e => cambiar({ id: e.target.value, f: d.f })}>{Object.keys(TIPOS).map(k => <optgroup key={k} label={t.tipo(k)}>{PAQUETES.filter(x => x.tipo === k).map(x => <option key={x.id} value={x.id}>{`${T(x.nombre)} (${t.ruta(x)})`}</option>)}</optgroup>)}</select></Campo>
         <div className="par alto"><Campo texto={L('Fecha de salida', 'Дата вылета')} falta={malaFecha}><input type="date" value={d.f} min={listo ? fechaMinima() : undefined} max={listo ? fechaMaxima() : undefined} onChange={e => cambiar({ f: e.target.value })} /></Campo>
-          <Campo texto={L('Viajeros', 'Путешественники')}><Viajeros valor={d.n} alCambiar={n => cambiar({ n })} /></Campo></div></fieldset>
+          <Campo grupo texto={L('Viajeros', 'Путешественники')}><Viajeros valor={d.n} alCambiar={n => cambiar({ n })} /></Campo></div></fieldset>
         <fieldset><legend>{L('Extras opcionales', 'Дополнительно')}</legend><div className="opciones">{extrasDe(p).map(k => <label key={k}><input type="checkbox" checked={extras.includes(k)} onChange={e => cambiar({ extras: e.target.checked ? [...d.extras, k] : d.extras.filter(x => x !== k) })} /><span>{T(EXTRAS[k])}</span><span>+{usd(EXTRAS[k].precio)}</span></label>)}
           <p className="suave" style={{ margin: 0 }}>{L('Precio por persona.', 'Цена за человека.')}</p></div></fieldset>
         {sola && <Situacion intro={L('Este paquete no trae vuelo de regreso.', 'В пакете нет обратного билета.')} valor={d.situacion} falta={faltas.situacion} alCambiar={situacion => cambiar({ situacion })} />}</>}

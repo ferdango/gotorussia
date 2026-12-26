@@ -129,7 +129,7 @@ export function Privacidad() {
     {hayPagos && <p>Si pagas con tarjeta, Culqi recibe los datos de la tarjeta y procesa el pago. A Go to Russia solo le llegan el resultado, el monto y los datos de tu reserva.</p>}
     <h2>Tus derechos</h2><p>Puedes pedir ver, corregir o borrar tus datos, u oponerte a su uso, según la Ley 29733 de Protección de Datos Personales. {CONFIG.correo ? `Escribe a ${CONFIG.correo}.` : 'El correo para hacerlo está pendiente de definir.'} Si no te respondemos, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.</p>
     <h2 id="cookies">Cookies y datos en tu navegador</h2>
-    <p>Este navegador guarda tu idioma, el último paquete que viste, lo que guardas en Mi cuenta y las solicitudes que preparas. Mientras llenas una reserva también recuerda lo que escribes, hasta que la envías o cierras la pestaña. Se borran si limpias los datos del sitio.</p>
+    <p>Este navegador guarda tu idioma, tu última búsqueda, los últimos paquetes que viste, lo que guardas en Mi cuenta y las solicitudes que preparas. Mientras llenas una reserva también recuerda lo que escribes, hasta que la envías o cierras la pestaña. Se borran si limpias los datos del sitio.</p>
     <p>{CONFIG.analitica ? 'Si nos das permiso, usamos Google Analytics para contar visitas y saber qué paquetes interesan. Google puede guardar esos datos fuera del Perú. No le enviamos tu nombre, correo ni teléfono.' : 'Hoy no usamos cookies de medición ni de publicidad.'}</p>
     <CambiarPermiso />
     <p>Las letras de esta web se cargan desde Google Fonts, que recibe tu dirección IP al hacerlo.</p></Texto>;

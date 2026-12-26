@@ -155,6 +155,17 @@ export const PAQUETES = [
       d('14', 'Traslado y vuelo a Moscú.', 'Трансфер и перелёт в Москву.') ] },
 ];
 
+/** Lugares que visita cada paquete, según su programa. */
+export const DESTINOS = [
+  { id: 'moscu', es: 'Moscú', ru: 'Москва', escena: 'moscu', en: ['ida-moscu', 'ida-estudiante', 'ida-dos-capitales', 'moscu-8-dias', 'dos-capitales', 'anillo-de-oro', 'auroras-murmansk'] },
+  { id: 'san-petersburgo', es: 'San Petersburgo', ru: 'Санкт-Петербург', escena: 'sanpetersburgo', en: ['ida-dos-capitales', 'dos-capitales', 'anillo-de-oro'] },
+  { id: 'murmansk', es: 'Múrmansk', ru: 'Мурманск', escena: 'auroras', en: ['auroras-murmansk'] },
+  { id: 'suzdal', es: 'Súzdal', ru: 'Суздаль', escena: 'anillo', en: ['anillo-de-oro'] },
+  { id: 'lima', es: 'Lima', ru: 'Лима', escena: 'lima', en: ['vuelta-lima-directo', 'vuelta-lima', 'vuelta-cusco', 'peru-clasico', 'peru-sur'] },
+  { id: 'cusco', es: 'Cusco y Machu Picchu', ru: 'Куско и Мачу-Пикчу', escena: 'cusco', en: ['vuelta-cusco', 'peru-clasico', 'peru-sur'] },
+  { id: 'titicaca', es: 'Arequipa y Titicaca', ru: 'Арекипа и Титикака', escena: 'titicaca', en: ['peru-sur'] },
+];
+
 export const extrasDe = p => Object.keys(EXTRAS).filter(e => !p.yaIncluye?.includes(e));
 export const paquete = id => PAQUETES.find(p => p.id === id);
 export const diasDe = p => p.noches + 2;
